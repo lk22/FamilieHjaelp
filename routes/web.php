@@ -141,6 +141,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
          * Profile assignment routes
          */
         Route::get('/app/profile/calendar', [ProfileCalendarController::class, 'index'])->name('profile.calendar.index');
+        Route::post('/app/profile/calendar/event/store', [ProfileCalendarController::class, 'store'])->name('profile.calendar.event.store');
 
 
     /**
