@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Activity;
 use App\Models\Note;
 use App\Models\ProfileNotification;
+use App\Models\CalendarEvent;
 
 class Profile extends Model
 {
@@ -78,6 +79,11 @@ class Profile extends Model
     public function notifications(): HasMany
     {
         return $this->hasMany(ProfileNotification::class);
+    }
+
+    public function calendarEvents(): HasMany
+    {
+        return $this->hasMany(CalendarEvent::class, 'profile_id', 'id');
     }
 
     /**

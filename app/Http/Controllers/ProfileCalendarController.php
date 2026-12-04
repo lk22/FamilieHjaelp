@@ -16,6 +16,16 @@ class ProfileCalendarController extends Controller
         return Inertia::render('Profile/Calendar/Index');
     }
 
+    public function show(\App\Models\CalendarEvent $event) : Response
+    {
+
+        $event = \App\Models\CalendarEvent::with('familyMembers', 'note')->findOrFail($event);
+
+        return Inertia::render('Profile/Calendar/Show', [
+            'event' => $event
+        ]);
+    }
+
     public function store(Request $request) : JsonResponse | RedirectResponse
     {
         if (!$request->validated()) {

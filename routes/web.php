@@ -143,6 +143,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/app/profile/calendar', [ProfileCalendarController::class, 'index'])->name('profile.calendar.index');
         Route::post('/app/profile/calendar/event/store', [ProfileCalendarController::class, 'store'])->name('profile.calendar.event.store');
 
+        Route::prefix('app/profile/calendar')->group(function() {
+            Route::get('/', [ProfileCalendarController::class, 'index'])->name('profile.calendar.index');
+            Route::get('/event/{event}', [ProfileCalendarController::class, 'show'])->name('profile.calendar.event.show');
+            Route::post('/event/store', [ProfileCalendarController::class, 'store'])->name('profile.calendar.event.store');
+            Route::put('/event/{event}', [ProfileCalendarController::class, 'update'])->name('profile.calendar.event.update');
+            Route::delete('/event/{event}', [ProfileCalendarController::class, 'destroy'])->name('profile.calendar.event.destroy');
+        });
 
     /**
      * Profile todos overview
