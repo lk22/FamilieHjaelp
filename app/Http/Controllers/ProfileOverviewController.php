@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 use App\Models\Family;
+use App\Models\CalendarEvent;
 
 class ProfileOverviewController extends Controller
 {
@@ -25,16 +26,22 @@ class ProfileOverviewController extends Controller
 
         $family = Family::where('id', $request->user()->family_id)->with('members', 'children')->first();
         $notes = $family->notes;
+        $calendarEvents = CalendarEvent::where('family_id', $request->user()->family_id)->get();
+        $todaysEvents = $calendarEvents->filter(function ($event) {
+            return $event->start_datetime === now()->toDateString();
+        });
+
+        // dd($calendarEvents);
         // dd($family->toArray());
 
         $user = $request->user()->load(['todos', 'pages']);
 
         return Inertia::render('Profile/Overview/Home',
             [
-                'todos' => $user->todos,
-                'pages' => Inertia::defer(fn () => $user->pages),
-                'family' => $family,
                 'notes' => $notes,
+                'family' => $family,
+                'calendarEvents' => $calendarEvents->toArray(),
+                'todaysEvents' => $todaysEvents->toArray(),
             ]
         );
     }

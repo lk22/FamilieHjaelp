@@ -435,14 +435,6 @@ function Sidebar({
           Show Weekends
         </label>
       </div>
-      <div>
-        <h3>Current Events</h3>
-        <ul>
-          {currentEvents.map(event => (
-            <li key={event.id}>{event.title}</li>
-          ))}
-        </ul>
-      </div>
     </div>
   )
 }

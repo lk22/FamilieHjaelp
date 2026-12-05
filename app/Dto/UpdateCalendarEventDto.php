@@ -18,6 +18,6 @@ class UpdateCalendarEventDto
     public ?bool $is_recurring = null,
     public ?string $recurrence_pattern = null,
     public ?bool $is_archived = null,
-    public ?string $description = null,
+    public ?int $assigned_note_id = null,
   ) {}
 }

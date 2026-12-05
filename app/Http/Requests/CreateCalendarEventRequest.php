@@ -31,7 +31,7 @@ class CreateCalendarEventRequest extends FormRequest
             'color_code' => 'nullable|regex:/^#[0-9A-Fa-f]{6}$/',
             'location' => 'nullable|string|max:255',
             'has_reminder' => 'boolean',
-            'reminder_minutes_before' => 'nullable|in:15,30,60,1440',
+            'reminder_minutes_before' => 'required_if:has_reminder,true|nullable|in:15,30,60,1440',
             'is_recurring' => 'boolean',
             'recurrence_pattern' => 'nullable|in:DAILY,WEEKLY,MONTHLY,YEARLY',
             'assigned_note_id' => 'nullable|integer',

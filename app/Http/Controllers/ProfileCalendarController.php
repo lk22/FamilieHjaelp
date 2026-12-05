@@ -84,8 +84,6 @@ class ProfileCalendarController extends Controller
             assigned_note_id: $validated['assigned_note_id'] ?? null,
         );
 
-        dd($dto);
-
         $response = $this->calendarService->createEvent($dto);
 
         if ($response === null) {
@@ -127,7 +125,7 @@ class ProfileCalendarController extends Controller
             reminder_minutes_before: $validated['reminder_minutes_before'] ?? null,
             is_recurring: $validated['is_recurring'] ?? null,
             recurrence_pattern: $validated['recurrence_pattern'] ?? null,
-            description: $validated['description'] ?? null,
+            assigned_note_id: $validated['assigned_note_id'] ?? null,
         );
 
         $response = $this->calendarService->updateEvent($dto);

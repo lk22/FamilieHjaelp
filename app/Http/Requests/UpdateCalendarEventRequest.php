@@ -22,9 +22,11 @@ class UpdateCalendarEventRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isUpdate = $this->isMethod('patch');
+        
         return [
-            'title' => 'required|string|max:255',
-            'start_datetime' => 'required|date_format:Y-m-d\TH:i',
+            'title' => ($isUpdate ? 'nullable' : 'required') . '|string|max:255',
+            'start_datetime' => ($isUpdate ? 'nullable' : 'required') . '|date_format:Y-m-d\TH:i',
             'end_datetime' => 'nullable|date_format:Y-m-d\TH:i|after:start_datetime',
             'is_all_day' => 'boolean',
             'category_id' => 'nullable|integer|exists:categories,id',

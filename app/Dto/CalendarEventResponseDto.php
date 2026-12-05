@@ -21,7 +21,7 @@ class CalendarEventResponseDto
     public bool $is_recurring,
     public ?string $recurrence_pattern,
     public bool $is_archived,
-    public ?string $description,
+    public ?int $assigned_note_id,
     public string $created_at,
     public string $updated_at,
   ) {}
@@ -45,7 +45,7 @@ class CalendarEventResponseDto
       is_recurring: $model->is_recurring,
       recurrence_pattern: $model->recurrence_pattern,
       is_archived: $model->is_archived,
-      description: $model->description ?? null,
+      assigned_note_id: $model->assigned_note_id ?? null,
       created_at: $model->created_at->toIso8601String(),
       updated_at: $model->updated_at->toIso8601String(),
     );
@@ -70,7 +70,7 @@ class CalendarEventResponseDto
       'is_recurring' => $this->is_recurring,
       'recurrence_pattern' => $this->recurrence_pattern,
       'is_archived' => $this->is_archived,
-      'description' => $this->description,
+      'assigned_note_id' => $this->assigned_note_id,
       'created_at' => $this->created_at,
       'updated_at' => $this->updated_at,
     ];

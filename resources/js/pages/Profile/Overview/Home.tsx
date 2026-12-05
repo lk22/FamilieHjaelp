@@ -1,14 +1,8 @@
-// Libraries
-// import { usePage, Link, Deferred } from '@inertiajs/react';
-// import { type SharedData } from '@/types';
 import {Link, Deferred} from '@inertiajs/react';
 import 'swiper/swiper-bundle.css';
 
 // Contexts & Providers
 import { OnboardingProvider } from '@/contexts/OnboardingContext';
-
-// utilities
-// import { HandleSwiperSlidesPerView } from '@/lib/SwiperSlidesPerViewUtil';
 
 // Layout
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
@@ -55,20 +49,31 @@ interface Note {
     content: string;
 }
 
-interface ProfileOverviewHomeProps {
-    todos: Todo[];
-    notes: Note[];
-    family: IFamily;
+interface CalendarEvent {
+    id: number;
+    title: string;
+    start_datetime: string;
+    end_datetime: string;
+    location: string;
 }
 
+interface ProfileOverviewHomeProps {
+    notes: Note[];
+    family: IFamily;
+    calendarEvents: CalendarEvent[];
+    todaysEvents: CalendarEvent[];
+}
+
+
 const ProfileOverviewHomeContent = ({
-    todos,
     notes,
     family,
+    calendarEvents,
+    todaysEvents,
 }: ProfileOverviewHomeProps) => {
     const FamilyMembers = Array.isArray(family.members) ? family.members : [];
-    const todosCount = Array.isArray(todos) ? todos.length : 0;
     const notesCount = Array.isArray(notes) ? notes.length : 0;
+    const calendarEventsCount = Array.isArray(calendarEvents) ? calendarEvents.length : 0;
 
     // TODO: when selecting a member update the state or perform an action based on the selected member
     const handleChangeFamilyMember = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -154,7 +159,7 @@ const ProfileOverviewHomeContent = ({
                         >
                             <div className="p-6 flex flex-col justify-between h-full">
                                 <div className="mb-4">
-                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har {todosCount ?? '15'} aftaler i kalenderen</h2>
+                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har {calendarEventsCount ?? '15'} aftaler i kalenderen</h2>
                                     <p className="mb-4 text-sm leading-relaxed text-white/90 group-hover:text-white transition-colors">
                                         Følg dine kommende aftaler i kalenderen.
                                     </p>
@@ -195,10 +200,19 @@ const ProfileOverviewHomeContent = ({
                 <section className="rounded-xl py-12 px-12 mb-4">
                     <div className="flex justify-between">
                         <div className="w-6/12">
-                            <h2 className="text-xl text-blue-800 font-bold">15/11-2026</h2>
-                            <p className="mb-6 text-md font-semibold text-blue-800 leading-relaxed">
-                                Dagens vigtige aftaler:
-                            </p>
+                            <h2 className="text-xl text-blue-800 font-bold">{new Date().toLocaleDateString()}</h2>
+
+                            {todaysEvents.length > 0 && (
+                                <p className="mb-6 text-md font-semibold text-blue-800 leading-relaxed">
+                                    Dagens vigtige aftaler:
+                                </p>
+                            )}
+
+                            {/* {todaysEvents.length && (
+                                <p className="mb-6 text-md font-semibold text-blue-800 leading-relaxed">
+                                    Dagens vigtige aftaler:
+                                </p>
+                            )} */}
                         </div>
                         <div className="w-6/12 flex items-center justify-end">
                             <Link href="#" className="ms-8 inline-flex items-center px-3 py-1.5 bg-blue-900 backdrop-blur-sm rounded-md font-semibold text-white text-sm group-hover:bg-blue-950 transition-colors duration-200 float-right">
@@ -207,47 +221,23 @@ const ProfileOverviewHomeContent = ({
                         </div>
                     </div>
                     <Deferred
-                        data="pages"
+                        data="todaysEvents"
                         fallback={<PagesFallbackComponent />}
                     >
                         <div className="grid grid-cols-1 gap-4 mb-4">
-                            <div className="rounded-xl mb-3 shadow-md p-6 bg-gradient-to-br from-blue-800 to-blue-950 group hover:from-gray-900 hover:to-blue-950 transition-colors duration-200">
-                                <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-100 transition-colors">Læge aftale</h3>
-                                <div className="divider mt-6">
-                                    <span className="text-gray-300">Detaljer</span>
+                            {todaysEvents.length > 0 ? todaysEvents.map((event: CalendarEvent) => (
+                                <div className="rounded-xl mb-3 shadow-md p-6 bg-gradient-to-br from-blue-800 to-blue-950 group hover:from-gray-900 hover:to-blue-950 transition-colors duration-200">
+                                    <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-100 transition-colors">{event.title}</h3>
+                                    <div className="divider mt-6">
+                                        <span className="text-gray-300">Detaljer</span>
+                                    </div>
+                                    <p className="mt-2 text-gray-200">Tid: {event.start_datetime} - {event.end_datetime}</p>
+                                    <p className="text-gray-200">Sted: {event.location}</p>
                                 </div>
-                                <p className="mt-2 text-gray-200">Tid: 10:00 - 11:00</p>
-                                <p className="text-gray-200">Sted: Lægeklinikken</p>
-                            </div>
-                            <div className="rounded-xl mb-3 shadow-md p-6 bg-gradient-to-br from-blue-800 to-blue-950 group hover:from-gray-900 hover:to-blue-950 transition-colors duration-200">
-                                <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-100 transition-colors">Læge aftale</h3>
-                                <div className="divider mt-6">
-                                    <span className="text-gray-300">Detaljer</span>
-                                </div>
-                                <p className="mt-2 text-gray-200">Tid: 10:00 - 11:00</p>
-                                <p className="text-gray-200">Sted: Lægeklinikken</p>
-                            </div>
-                            <div className="rounded-xl mb-3 shadow-md p-6 bg-gradient-to-br from-blue-800 to-blue-950 group hover:from-gray-900 hover:to-blue-950 transition-colors duration-200">
-                                <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-100 transition-colors">Læge aftale</h3>
-                                <div className="divider mt-6">
-                                    <span className="text-gray-300">Detaljer</span>
-                                </div>
-                                <p className="mt-2 text-gray-200">Tid: 10:00 - 11:00</p>
-                                <p className="text-gray-200">Sted: Lægeklinikken</p>
-                            </div>
-                            <div className="rounded-xl mb-3 shadow-md p-6 bg-gradient-to-br from-blue-800 to-blue-950 group hover:from-gray-900 hover:to-blue-950 transition-colors duration-200">
-                                <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-100 transition-colors">Læge aftale</h3>
-                                <div className="divider mt-6">
-                                    <span className="text-gray-300">Detaljer</span>
-                                </div>
-                                <p className="mt-2 text-gray-200">Tid: 10:00 - 11:00</p>
-                                <p className="text-gray-200">Sted: Lægeklinikken</p>
-                            </div>
+                            )) : (<p className="text-blue-900 text-xl font-bold">Ingen aftaler i dag.</p>)}
                         </div>
                     </Deferred>
                 </section>
-
-
             </div>
         </ProfileOverviewLayout>
     );
@@ -255,20 +245,22 @@ const ProfileOverviewHomeContent = ({
 
 const PagesFallbackComponent = () => {
     return (
-        <div className="text-center text-white">Indlæser sider...</div>
+        <div className="text-center text-white">Indlæser aftaler...</div>
     )
 }
 
 export default function ProfileOverviewHome({
     family,
-    todos,
     notes,
+    calendarEvents,
+    todaysEvents,
 }: ProfileOverviewHomeProps) {
     return (
         <OnboardingProvider>
             <ProfileOverviewHomeContent
                 family={family}
-                todos={todos}
+                calendarEvents={calendarEvents}
+                todaysEvents={todaysEvents}
                 notes={notes}
             />
         </OnboardingProvider>

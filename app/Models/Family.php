@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\FamilyChild;
 use App\Models\FamilyMember;
 use App\Models\Note;
+use App\Models\CalendarEvent;
 
 class Family extends Model
 {
@@ -47,5 +48,10 @@ class Family extends Model
     public function children(): HasMany
     {
         return $this->hasMany(FamilyChild::class, 'family_id');
+    }
+
+    public function calendarEvents(): HasMany
+    {
+        return $this->hasMany(CalendarEvent::class, 'family_id');
     }
 }

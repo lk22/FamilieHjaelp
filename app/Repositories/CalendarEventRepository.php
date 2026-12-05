@@ -30,7 +30,7 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
         'is_recurring' => $dto->is_recurring,
         'recurrence_pattern' => $dto->recurrence_pattern,
         'is_archived' => false,
-        'description' => $dto->description,
+        'assigned_note_id' => $dto->assigned_note_id,
       ]);
 
       return $event;
@@ -95,8 +95,8 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
       if ($dto->is_archived !== null) {
         $updateData['is_archived'] = $dto->is_archived;
       }
-      if ($dto->description !== null) {
-        $updateData['description'] = $dto->description;
+      if ($dto->assigned_note_id !== null) {
+        $updateData['assigned_note_id'] = $dto->assigned_note_id;
       }
 
       if (empty($updateData)) {

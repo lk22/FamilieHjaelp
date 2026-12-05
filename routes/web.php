@@ -149,6 +149,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/event/store', [ProfileCalendarController::class, 'store'])->name('profile.calendar.event.store');
             Route::put('/event/{event}', [ProfileCalendarController::class, 'update'])->name('profile.calendar.event.update');
             Route::delete('/event/{event}', [ProfileCalendarController::class, 'destroy'])->name('profile.calendar.event.destroy');
+            
+            // Shorthand routes for tests and simpler API
+            Route::get('/date-range/list', [ProfileCalendarController::class, 'getByDateRange'])->name('profile.calendar.getByDateRange');
+            Route::get('/{id}', [ProfileCalendarController::class, 'show'])->name('profile.calendar.show');
+            Route::post('/', [ProfileCalendarController::class, 'store'])->name('profile.calendar.store');
+            Route::match(['put', 'patch'], '/{id}', [ProfileCalendarController::class, 'update'])->name('profile.calendar.update');
+            Route::delete('/{id}', [ProfileCalendarController::class, 'destroy'])->name('profile.calendar.destroy');
+            Route::post('/{id}/archive', [ProfileCalendarController::class, 'archive'])->name('profile.calendar.archive');
         });
 
     /**
