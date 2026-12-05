@@ -1,4 +1,4 @@
-import { useForm, router } from '@inertiajs/react'
+import { useForm } from '@inertiajs/react'
 import FullCalendar, {
   type EventApi,
   type EventInput,
@@ -420,7 +420,6 @@ function renderEventContent(eventInfo: EventDisplayInfo) {
 function Sidebar({
   weekendsVisible,
   handleWeekendsToggle,
-  currentEvents,
 }: SidebarProps) {
   return (
     <div>

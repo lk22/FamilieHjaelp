@@ -35,7 +35,7 @@ const CreateNote = () => {
     try {
       console.log("saving note...")
       if (!editorRef.current) throw new Error('Editor.js is not available')
-      const content = JSON.stringify(await editorRef.current.save())
+      // const content = JSON.stringify(await editorRef.current.save())
 
       post(route('profile.notes.create'));
     } catch (error) {

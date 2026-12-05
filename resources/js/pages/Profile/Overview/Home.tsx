@@ -7,13 +7,6 @@ import { OnboardingProvider } from '@/contexts/OnboardingContext';
 // Layout
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 
-interface Todo {
-    id: number;
-    title: string;
-    description: string;
-    completed: boolean;
-    due_date?: string;
-}
 
 interface IFamily {
     name: string;
