@@ -22,16 +22,16 @@ return new class extends Migration
             $table->string('title');
             $table->datetime('start_datetime')->index('start_datetime_index');
             $table->datetime('end_datetime')->index('end_datetime_index');
-            $table->boolean('is_all_day');
+            $table->boolean('is_all_day')->default(false);
             $table->unsignedBigInteger('category_id');
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
-            $table->string('color_code');
-            $table->string('location');
-            $table->boolean('has_reminder');
-            $table->integer('reminder_minutes_before');
-            $table->boolean('is_recurring');
-            $table->string('recurrence_pattern');
-            $table->boolean('is_archived');
+            $table->string('color_code')->nullable();
+            $table->string('location')->nullable();
+            $table->boolean('has_reminder')->nullable();
+            $table->integer('reminder_minutes_before')->nullable();
+            $table->boolean('is_recurring')->default(false);
+            $table->string('recurrence_pattern')->nullable();
+            $table->boolean('is_archived')->nullable()->default(false);
             $table->timestamps();
         });
     }

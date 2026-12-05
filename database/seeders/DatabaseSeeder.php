@@ -30,6 +30,10 @@ class DatabaseSeeder extends Seeder
 
         echo "\n\nForeign key checks disabled";
 
+        // Seed categories first
+        echo "\n\nSeeding categories";
+        $this->call(CategorySeeder::class);
+
         echo "\n\n Creating Demo family";
         $family = \App\Models\Family::factory()->create(
             [
@@ -146,6 +150,55 @@ class DatabaseSeeder extends Seeder
 
         echo "\n Created " . count($demoNotes) . " demo notes for " . $family->name;
 
+        echo "\n---------------------------------------------------------------------------";
+        echo "\n Creating calendar events for " . $family->name;
+        echo "\n---------------------------------------------------------------------------";
+
+        foreach ($demoParents as $parent) {
+            // Create 3-5 calendar events per parent
+            $calendarEventsCount = rand(3, 5);
+            $calendarEvents = \App\Models\CalendarEvent::factory($calendarEventsCount)->create([
+                'user_id' => $parent->user->id,
+                'family_id' => $family->id,
+                'tagged_family_member_id' => $parent->id,
+            ]);
+
+            foreach ($calendarEvents as $event) {
+                echo "\n Creating calendar event: " . $event->title . " scheduled for " . $event->start_datetime;
+
+                // Add reminders if the event has reminders enabled
+                if ($event->has_reminder && $event->reminder_minutes_before) {
+                    $reminder = \App\Models\CalendarEventReminder::factory()->create([
+                        'calendar_event_id' => $event->id,
+                        'reminder_method' => fake()->randomElement(['email', 'sms', 'push', 'in_app']),
+                        'send_at' => $event->start_datetime->copy()->subMinutes($event->reminder_minutes_before),
+                        'is_sent' => rand(0, 1) === 1,
+                        'sent_at' => rand(0, 1) === 1 ? now()->subHours(rand(1, 24)) : null,
+                    ]);
+                    echo "\n   └─ Reminder added: " . $reminder->reminder_method . " at " . $reminder->reminder_time;
+                }
+
+                // Add attendees from the same family
+                $attendeeCount = rand(1, count($demoParents));
+                $attendees = $demoParents->random($attendeeCount);
+
+                foreach ($attendees as $attendee) {
+                    if ($attendee->id !== $event->tagged_family_member_id) {
+                        \App\Models\CalendarEventAttendee::factory()->create([
+                            'calendar_event_id' => $event->id,
+                            'family_member_id' => $attendee->id,
+                            'response_status' => fake()->randomElement(['pending', 'accepted', 'declined', 'tentative']),
+                        ]);
+                        echo "\n   └─ Attendee added: " . $attendee->name;
+                    }
+                }
+            }
+
+            echo "\n Created " . $calendarEventsCount . " calendar events for " . $parent->name;
+        }
+
+        echo "\n---------------------------------------------------------------------------";
+
         $families = \App\Models\Family::factory(10)->create();
         echo "\n-------------------------------------------------------------";
         echo "\n Creating additional demo families";
@@ -192,6 +245,46 @@ class DatabaseSeeder extends Seeder
                     ]);
                 }
             }
+
+            echo "\n Creating calendar events for " . $family->name;
+            $familyMembers = $family->members()->with('user')->get();
+
+            foreach ($familyMembers as $member) {
+                if ($member->user) {
+                    // Create 2-3 calendar events per member
+                    $eventCount = rand(2, 3);
+                    $events = \App\Models\CalendarEvent::factory($eventCount)->create([
+                        'user_id' => $member->user->id,
+                        'family_id' => $family->id,
+                        'tagged_family_member_id' => $member->id,
+                    ]);
+
+                    foreach ($events as $event) {
+                        // Add reminders if applicable
+                        if ($event->has_reminder && $event->reminder_minutes_before) {
+                            \App\Models\CalendarEventReminder::factory()->create([
+                                'calendar_event_id' => $event->id,
+                                'reminder_method' => fake()->randomElement(['email', 'sms', 'push']),
+                                'send_at' => $event->start_datetime->copy()->subMinutes($event->reminder_minutes_before),
+                                'is_sent' => rand(0, 1) === 1,
+                            ]);
+                        }
+
+                        // Add attendees from the same family
+                        if ($familyMembers->count() > 1) {
+                            $otherMembers = $familyMembers->where('id', '!=', $member->id)->random(rand(0, 1));
+                            foreach ($otherMembers as $attendee) {
+                                \App\Models\CalendarEventAttendee::factory()->create([
+                                    'calendar_event_id' => $event->id,
+                                    'family_member_id' => $attendee->id,
+                                    'response_status' => fake()->randomElement(['pending', 'accepted', 'declined']),
+                                ]);
+                            }
+                        }
+                    }
+                }
+            }
+
             echo "\n Finished seeding family " . $family->name;
             echo "\n--------------------------------------------------------";
         }
@@ -211,6 +304,9 @@ class DatabaseSeeder extends Seeder
 
         // Truncate tables in the correct order (reverse of foreign key dependencies)
         // Note: parent_activities references family_members, so truncate it first
+        DB::statement('TRUNCATE TABLE calendar_event_reminders RESTART IDENTITY CASCADE');
+        DB::statement('TRUNCATE TABLE calendar_event_attendees RESTART IDENTITY CASCADE');
+        DB::statement('TRUNCATE TABLE calendar_events RESTART IDENTITY CASCADE');
         DB::statement('TRUNCATE TABLE family_notes RESTART IDENTITY CASCADE');
         DB::statement('TRUNCATE TABLE parent_activities RESTART IDENTITY CASCADE');
         DB::statement('TRUNCATE TABLE family_children RESTART IDENTITY CASCADE');

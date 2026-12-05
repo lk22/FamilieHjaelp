@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react'
+import { useForm, router } from '@inertiajs/react'
 import FullCalendar, {
   type EventApi,
   type EventInput,
@@ -12,6 +12,8 @@ import dayGridPlugin from '@fullcalendar/react/daygrid'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
 import { useEffect, useRef, useState } from 'react'
+
+import { Checkbox } from '@/components/ui/checkbox';
 
 import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
@@ -36,9 +38,37 @@ interface SidebarProps {
 
 interface CalendarEventForm {
   title: string;
-  start: string;
-  end: string;
-  allDay: boolean;
+  start_datetime: string;
+  end_datetime: string;
+  is_all_day: boolean;
+  category_id?: number;
+  color_code?: string;
+  location?: string;
+  has_reminder: boolean;
+  reminder_minutes_before?: number;
+  is_recurring: boolean;
+  recurrence_pattern?: string;
+  is_archived: boolean;
+}
+
+interface CalendarEventItem {
+  id: number;
+  title: string;
+  start_datetime: string;
+  end_datetime: string | null;
+  is_all_day: boolean;
+  category_id?: number;
+  color_code?: string;
+  location?: string;
+  has_reminder: boolean;
+  reminder_minutes_before?: number;
+  is_recurring: boolean;
+  recurrence_pattern?: string;
+  is_archived: boolean;
+}
+
+interface EventCalendarProps {
+  events: CalendarEventItem[]
 }
 
 let eventGuid = 0
@@ -61,7 +91,7 @@ function createEventId() {
   return String(eventGuid++)
 }
 
-export default function Index() {
+export default function Index({events}: EventCalendarProps) {
   const [weekendsVisible, setWeekendsVisible] = useState<boolean>(true)
   const [currentEvents, setCurrentEvents] = useState<EventApi[]>([])
   const [createCalendarEventDialogOpen, setCreateCalendarDialogOpen] = useState<boolean>(false)
@@ -112,7 +142,13 @@ export default function Index() {
             selectMirror={true}
             dayMaxEvents={true}
             weekends={weekendsVisible}
-            initialEvents={INITIAL_EVENTS} // alternatively, use the `events` setting to fetch from a feed
+            initialEvents={events.map(event => ({
+              id: String(event.id),
+              title: event.title,
+              start: event.start_datetime,
+              end: event.end_datetime || undefined,
+              allDay: event.is_all_day,
+            }))} // alternatively, use the `events` setting to fetch from a feed
             select={handleDateSelect}
             eventContent={renderEventContent} // custom render function
             eventClick={handleDelete}
@@ -126,13 +162,13 @@ export default function Index() {
       <CreateCalendarEventDialog
         isOpen={createCalendarEventDialogOpen}
         setDialogClose={() => setCreateCalendarDialogOpen(false)}
-        onCreate={(event) => {
+        onCreate={async (event) => {
           calendarRef.current?.getApi().addEvent({
             id: createEventId(),
             title: event.title,
-            start: event.start,
-            end: event.end || undefined,
-            allDay: event.allDay,
+            start: event.start_datetime,
+            end: event.end_datetime || undefined,
+            allDay: event.is_all_day,
           })
         }}
         selectInfo={currentSelectInfo}
@@ -167,18 +203,26 @@ interface CreateCalendarEventDialogProps {
 const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo}: CreateCalendarEventDialogProps) => {
   const { post, data, setData, processing } = useForm<CalendarEventForm>({
     title: '',
-    start: '',
-    end: '',
-    allDay: false
+    start_datetime: '',
+    end_datetime: '',
+    is_all_day: false,
+    category_id: undefined,
+    color_code: '',
+    location: '',
+    has_reminder: false,
+    reminder_minutes_before: undefined,
+    is_recurring: false,
+    recurrence_pattern: '',
+    is_archived: false
   })
 
   useEffect(() => {
     if (selectInfo) {
       setData({
         title: '',
-        start: selectInfo.startStr,
-        end: selectInfo.endStr,
-        allDay: selectInfo.allDay,
+        start_datetime: selectInfo.startStr,
+        end_datetime: selectInfo.endStr,
+        is_all_day: selectInfo.allDay,
       })
     }
   }, [selectInfo, setData])
@@ -212,24 +256,124 @@ const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo
               onChange={(e) => setData('title', e.target.value)}
             />
           </label>
-          <div className="flex gap-4">
+          <div className="flex gap-4 my-4">
             <div className="start">
-              <input className="p-2" type="datetime-local" name="event-start" id="event-start" value={data.start} onChange={(e) => setData('start', e.target.value)} />
+              <label htmlFor="event-start">Start dato</label>
+              <input className="p-2" type="datetime-local" name="event-start" id="event-start" value={data.start_datetime} onChange={(e) => setData('start_datetime', e.target.value)} />
             </div>
             <div className="end">
-              <input className="p-2" type="datetime-local" name="event-end" id="event-end" value={data.end} onChange={(e) => setData('end', e.target.value)} />
+              <label htmlFor="event-end">Slut dato</label>
+              <input className="p-2" type="datetime-local" name="event-end" id="event-end" value={data.end_datetime} onChange={(e) => setData('end_datetime', e.target.value)} />
             </div>
           </div>
-          <div className="whole-day-event">
-            <label>
-              Whole Day Event:
+          <div className="whole-day-event my-4">
+            <label htmlFor="all-day">
+              Er det en heldagsbegivenhed?
               <input
                 type="checkbox"
+                id="all-day"
                 name="all-day"
-                checked={data.allDay}
-                onChange={(e) => setData('allDay', e.target.checked)}
+                checked={data.is_all_day}
+                onChange={(e) => setData('is_all_day', e.target.checked)}
               />
             </label>
+          </div>
+          <div className="category-picker my-4">
+            <label htmlFor="category-id">
+              Category:
+              <select
+                id="category-id"
+                name="category-id"
+                value={data.category_id}
+                className="w-full h-10"
+                onChange={(e) => setData('category_id', Number(e.target.value))}
+              >
+                <option value="">Select a category</option>
+                <option value="1">Work</option>
+                <option value="2">Personal</option>
+                <option value="3">Other</option>
+              </select>
+            </label>
+          </div>
+          <div className="color-code-picker my-4">
+            <label htmlFor="color-code">
+              Color Code: {data?.color_code ?? '#000000'}
+              <input
+                type="color"
+                id="color-code"
+                name="color-code"
+                value={data.color_code}
+                className="w-full h-10"
+                onChange={(e) => setData('color_code', e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="location-picker my-4">
+            <label htmlFor="location">
+              Location:
+              <input
+                type="text"
+                id="location"
+                name="location"
+                value={data.location}
+                onChange={(e) => setData('location', e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="map-selection my-4">
+            {/* this renders a map for selecting the location address */}
+          </div>
+          <div className="grid gap-3 grid-cols-2">
+            <div className="has-reminder-field my-4">
+              <label htmlFor="has-reminder">
+                Has Reminder:
+                <Checkbox
+                  id="has-reminder"
+                  name="has-reminder"
+                  checked={data.has_reminder}
+                  onCheckedChange={(checked) => setData('has_reminder', checked)}
+                />
+              </label>
+            </div>
+            <div className="reminder-minutes-before-field my-4">
+              <label htmlFor="reminder-minutes-before">
+                Reminder Minutes Before:
+                <input
+                  type="number"
+                  id="reminder-minutes-before"
+                  name="reminder-minutes-before"
+                  className="w-full h-10"
+                  value={data.reminder_minutes_before}
+                  onChange={(e) => setData('reminder_minutes_before', Number(e.target.value))}
+                />
+              </label>
+            </div>
+          </div>
+          <div className="grid gap-3 grid-cols-2">
+            <div className="flex items-center is-recurring-field my-4 w-auto">
+              <label htmlFor="is-recurring">
+                Is Recurring:
+                <Checkbox
+                  id="is-recurring"
+                  name="is-recurring"
+                  checked={data.is_recurring}
+                  onCheckedChange={(checked) => setData('is_recurring', checked)}
+                />
+              </label>
+            </div>
+            <div className="recurrences-pattern-field my-4 w-auto">
+              <label htmlFor="recurrences-pattern">
+                Recurrences Pattern:
+                <input
+                  type="text"
+                  id="recurrences-pattern"
+                  name="recurrences-pattern"
+                  className="w-full h-10 flex items-center"
+                  value={data.recurrence_pattern}
+                  onChange={(e) => setData('recurrence_pattern', e.target.value)}
+                />
+              </label>
+            </div>
           </div>
           <DialogFooter>
             <button type="submit" disabled={processing}>Create</button>

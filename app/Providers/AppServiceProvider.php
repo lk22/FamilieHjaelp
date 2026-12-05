@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
         app()->bind(\App\Contracts\FamilyServiceContract::class, \App\Services\FamilyService::class);
         app()->bind(\App\Contracts\FamilyRepositoryContract::class, \App\Repositories\FamilyRepository::class);
         app()->bind(\App\Contracts\OnboardingSessionRepositoryContract::class, \App\Repositories\OnboardingSessionRepository::class);
+        
+        // Calendar Event Bindings
+        app()->bind(\App\Contracts\CalendarEventServiceContract::class, \App\Services\CalendarEventService::class);
+        app()->bind(\App\Contracts\CalendarEventRepositoryContract::class, \App\Repositories\CalendarEventRepository::class);
 
         Model::preventLazyLoading(! app()->isProduction());
         Model::shouldBeStrict(! app()->isProduction());

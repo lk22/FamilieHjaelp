@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 use App\Models\CalendarEvent;
 
 class CalendarEventReminder extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'calendar_event_id',
         'reminder_time',

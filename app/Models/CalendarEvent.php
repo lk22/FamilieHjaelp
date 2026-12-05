@@ -3,15 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 use App\Models\CalendarEventReminder;
+use App\Models\CalendarEventAttendee;
 use App\Models\Profile;
 use App\Models\Note;
+use App\Models\User;
+use App\Models\Family;
+use App\Models\FamilyMember;
 
 class CalendarEvent extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'family_id',
@@ -27,7 +34,8 @@ class CalendarEvent extends Model
         'reminder_minutes_before',
         'is_recurring',
         'recurrence_pattern',
-        'is_archived'
+        'is_archived',
+        'assigned_note_id'
     ];
 
     public $timestamps = true;
@@ -52,6 +60,22 @@ class CalendarEvent extends Model
         return $query->where('is_active', false);
     }
 
+    // Relationships
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function family(): BelongsTo
+    {
+        return $this->belongsTo(Family::class);
+    }
+
+    public function taggedFamilyMember(): BelongsTo
+    {
+        return $this->belongsTo(FamilyMember::class, 'tagged_family_member_id');
+    }
+
     public function reminders(): HasMany
     {
         return $this->hasMany(CalendarEventReminder::class, 'calendar_event_id', 'id');
@@ -59,10 +83,10 @@ class CalendarEvent extends Model
 
     public function attendees(): HasMany
     {
-        return $this->hasMany(Profile::class, 'calendar_event_id', 'id');
+        return $this->hasMany(CalendarEventAttendee::class, 'calendar_event_id', 'id');
     }
 
-    public function note()
+    public function note(): BelongsTo
     {
         return $this->belongsTo(Note::class, 'assigned_note_id', 'id');
     }

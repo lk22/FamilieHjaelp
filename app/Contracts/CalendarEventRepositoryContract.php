@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Contracts;
+
+use App\Dto\CreateCalendarEventDto;
+use App\Dto\UpdateCalendarEventDto;
+use App\Dto\CalendarEventFilterDto;
+use App\Dto\CalendarEventResponseDto;
+use App\Models\CalendarEvent;
+use Illuminate\Pagination\Paginator;
+
+interface CalendarEventRepositoryContract
+{
+  public function store(CreateCalendarEventDto $dto): ?CalendarEvent;
+
+  public function find(int $eventId): ?CalendarEvent;
+
+  public function update(UpdateCalendarEventDto $dto): bool;
+
+  public function delete(int $eventId): bool;
+
+  public function archive(int $eventId): bool;
+
+  public function getByUser(int $userId, ?int $limit = 50, ?int $offset = 0): array;
+
+  public function getByFamily(int $familyId, ?int $limit = 50, ?int $offset = 0): array;
+
+  public function getByDateRange(string $startDate, string $endDate, ?int $userId = null): array;
+
+  public function filter(CalendarEventFilterDto $filterDto): array;
+
+  public function findRecurringEvents(string $afterDate): array;
+
+  public function count(CalendarEventFilterDto $filterDto): int;
+}
