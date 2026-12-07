@@ -43,15 +43,15 @@ class CalendarEventService implements CalendarEventServiceContract
     return CalendarEventResponseDto::fromModel($event);
   }
 
-  public function deleteEvent(int $eventId): bool
+  public function deleteEvent(string $slug): bool
   {
-    $event = $this->repository->find($eventId);
+    $event = $this->repository->getBySlug($slug);
 
     if ($event === null) {
       return false;
     }
 
-    return $this->repository->delete($eventId);
+    return $this->repository->delete($event);
   }
 
   public function archiveEvent(string$slug): bool
@@ -65,9 +65,9 @@ class CalendarEventService implements CalendarEventServiceContract
     return $this->repository->archive($event);
   }
 
-  public function getEvent(int $eventId): ?CalendarEventResponseDto
+  public function getEvent(string $slug): ?CalendarEventResponseDto
   {
-    $event = $this->repository->find($eventId);
+    $event = $this->repository->getBySlug($slug);
 
     if ($event === null) {
       return null;

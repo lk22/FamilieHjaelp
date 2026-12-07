@@ -15,7 +15,7 @@ interface CalendarEventRepositoryContract
 
   public function update(UpdateCalendarEventDto $dto): bool;
 
-  public function delete(int $eventId): bool;
+  public function delete(CalendarEvent $event): bool;
 
   public function archive(CalendarEvent $event): bool;
 

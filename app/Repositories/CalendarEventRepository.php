@@ -114,11 +114,9 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
     }
   }
 
-  public function delete(int $eventId): bool
+  public function delete(CalendarEvent $event): bool
   {
     try {
-      $event = CalendarEvent::find($eventId);
-
       if (!$event) {
         return false;
       }

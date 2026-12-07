@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\CalendarEvent;
+use Illuminate\Support\Str;
 use App\Models\Family;
 use App\Models\User;
 use App\Models\FamilyMember;
@@ -26,11 +27,16 @@ class CalendarEventFactory extends Factory
         $isRecurring = $this->faker->boolean(20);
         $hasReminder = $this->faker->boolean(70);
 
+        $title = $this->faker->sentence(3);
+
+        $slug = Str::slug($title);
+
         return [
             'user_id' => User::factory(),
             'family_id' => Family::factory(),
             'tagged_family_member_id' => FamilyMember::factory(),
-            'title' => $this->faker->sentence(3),
+            'title' => $title,
+            'slug' => $slug,
             'start_datetime' => $startDate,
             'end_datetime' => $endDate,
             'is_all_day' => $this->faker->boolean(20),
