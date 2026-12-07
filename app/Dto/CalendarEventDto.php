@@ -6,6 +6,7 @@ class CalendarEventDto
 {
   public function __construct(
     public string $title,
+    public string $slug,
     public \DateTime $start_datetime,
     public int $user_id,
     public ?\DateTime $end_datetime = null,

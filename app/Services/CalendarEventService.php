@@ -54,15 +54,15 @@ class CalendarEventService implements CalendarEventServiceContract
     return $this->repository->delete($eventId);
   }
 
-  public function archiveEvent(int $eventId): bool
+  public function archiveEvent(string$slug): bool
   {
-    $event = $this->repository->find($eventId);
+    $event = $this->repository->getBySlug($slug);
 
     if ($event === null) {
       return false;
     }
 
-    return $this->repository->archive($eventId);
+    return $this->repository->archive($event);
   }
 
   public function getEvent(int $eventId): ?CalendarEventResponseDto

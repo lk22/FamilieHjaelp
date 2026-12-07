@@ -5,9 +5,7 @@ namespace App\Contracts;
 use App\Dto\CreateCalendarEventDto;
 use App\Dto\UpdateCalendarEventDto;
 use App\Dto\CalendarEventFilterDto;
-use App\Dto\CalendarEventResponseDto;
 use App\Models\CalendarEvent;
-use Illuminate\Pagination\Paginator;
 
 interface CalendarEventRepositoryContract
 {
@@ -19,7 +17,9 @@ interface CalendarEventRepositoryContract
 
   public function delete(int $eventId): bool;
 
-  public function archive(int $eventId): bool;
+  public function archive(CalendarEvent $event): bool;
+
+  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false): ?CalendarEvent;
 
   public function getByUser(int $userId, ?int $limit = 50, ?int $offset = 0): array;
 

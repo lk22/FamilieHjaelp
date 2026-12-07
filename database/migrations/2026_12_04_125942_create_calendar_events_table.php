@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('tagged_family_member_id');
             $table->foreign('tagged_family_member_id')->references('id')->on('family_members')->onDelete('cascade');
             $table->string('title');
+            $table->string('slug');
             $table->datetime('start_datetime')->index('start_datetime_index');
             $table->datetime('end_datetime')->index('end_datetime_index');
             $table->boolean('is_all_day')->default(false);

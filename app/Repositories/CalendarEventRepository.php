@@ -9,6 +9,8 @@ use App\Dto\CalendarEventFilterDto;
 use App\Models\CalendarEvent;
 use Carbon\Carbon;
 
+use Illuminate\Support\Str;
+
 class CalendarEventRepository implements CalendarEventRepositoryContract
 {
   public function store(CreateCalendarEventDto $dto): ?CalendarEvent
@@ -19,6 +21,7 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
         'family_id' => $dto->family_id,
         'tagged_family_member_id' => $dto->tagged_family_member_id,
         'title' => $dto->title,
+        'slug' => Str::slug($dto->title),
         'start_datetime' => Carbon::parse($dto->start_datetime),
         'end_datetime' => $dto->end_datetime ? Carbon::parse($dto->end_datetime) : null,
         'is_all_day' => $dto->is_all_day,
@@ -61,6 +64,7 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
 
       if ($dto->title !== null) {
         $updateData['title'] = $dto->title;
+        $updateData['slug'] = Str::slug($dto->title);
       }
       if ($dto->start_datetime !== null) {
         $updateData['start_datetime'] = Carbon::parse($dto->start_datetime);
@@ -126,11 +130,9 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
     }
   }
 
-  public function archive(int $eventId): bool
+  public function archive(CalendarEvent $event): bool
   {
     try {
-      $event = CalendarEvent::find($eventId);
-
       if (!$event) {
         return false;
       }
@@ -151,6 +153,16 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
       ->offset($offset)
       ->get()
       ->all();
+  }
+
+  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false): CalendarEvent
+  {
+    return CalendarEvent::where('slug', $slug)
+      ->where('is_archived', $isArchived)
+      ->orderBy('start_datetime', 'asc')
+      ->limit($limit)
+      ->offset($offset)
+      ->first();
   }
 
   public function getByFamily(int $familyId, ?int $limit = 50, ?int $offset = 0): array

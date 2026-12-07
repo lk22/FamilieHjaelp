@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\CalendarEventServiceContract;
+use App\Contracts\CalendarEventRepositoryContract;
 use App\Dto\CreateCalendarEventDto;
 use App\Dto\UpdateCalendarEventDto;
 use App\Dto\CalendarEventFilterDto;
@@ -16,7 +17,8 @@ use Inertia\Response;
 class ProfileCalendarController extends Controller
 {
     public function __construct(
-        private CalendarEventServiceContract $calendarService
+        private CalendarEventServiceContract $calendarService,
+        private CalendarEventRepositoryContract $calendarRepository,
     ) {}
 
     /**
@@ -41,9 +43,9 @@ class ProfileCalendarController extends Controller
     /**
      * Display a single calendar event
      */
-    public function show(int $eventId): Response
+    public function show(string $slug): Response
     {
-        $event = $this->calendarService->getEvent($eventId);
+        $event = $this->calendarRepository->getBySlug($slug);
 
         if ($event === null) {
             abort(404, 'Calendar event not found');
@@ -59,6 +61,7 @@ class ProfileCalendarController extends Controller
      */
     public function store(CreateCalendarEventRequest $request): JsonResponse
     {
+
         $validated = $request->validated();
         if ( ! $request->validated() ) {
             return response()->json([
@@ -102,7 +105,7 @@ class ProfileCalendarController extends Controller
     /**
      * Update a calendar event
      */
-    public function update(UpdateCalendarEventRequest $request, int $eventId): JsonResponse
+    public function update(UpdateCalendarEventRequest $request, string $slug): JsonResponse
     {
         $validated = $request->validated();
 
@@ -113,7 +116,7 @@ class ProfileCalendarController extends Controller
         }
 
         $dto = new UpdateCalendarEventDto(
-            id: $eventId,
+            slug: $slug,
             title: $validated['title'] ?? null,
             start_datetime: $validated['start_datetime'] ?? null,
             end_datetime: $validated['end_datetime'] ?? null,
@@ -146,9 +149,11 @@ class ProfileCalendarController extends Controller
     /**
      * Delete a calendar event
      */
-    public function destroy(int $eventId): JsonResponse
+    public function destroy(string $slug): JsonResponse
     {
-        $success = $this->calendarService->deleteEvent($eventId);
+        $event = $this->calendarRepository->getBySlug($slug);
+
+        $success = $this->calendarService->deleteEventBySlug($slug);
 
         if (!$success) {
             return response()->json(
@@ -163,9 +168,11 @@ class ProfileCalendarController extends Controller
     /**
      * Archive a calendar event
      */
-    public function archive(int $eventId): JsonResponse
+    public function archive(string $slug): JsonResponse
     {
-        $success = $this->calendarService->archiveEvent($eventId);
+        $event = $this->calendarRepository->getBySlug($slug);
+
+        $success = $this->calendarService->archiveEventBySlug($slug);
 
         if (!$success) {
             return response()->json(

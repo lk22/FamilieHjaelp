@@ -15,6 +15,15 @@ class CreateCalendarEventRequest extends FormRequest
         return auth()->check();
     }
 
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'The title field is required.',
+            'start_datetime.required' => 'The start date and time field is required.',
+            'end_datetime.after' => 'The end date and time must be after the start date and time.'
+        ];
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -25,7 +34,8 @@ class CreateCalendarEventRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'start_datetime' => 'required|date_format:Y-m-d\TH:i',
-            'end_datetime' => 'nullable|date_format:Y-m-d\TH:i|after:start_datetime',
+            // 'end_datetime' => 'nullable|date_format:Y-m-d\TH:i|after:start_datetime',
+            'end_datetime' => 'nullable|date_format:Y-m-d\TH:i',
             'is_all_day' => 'boolean',
             'category_id' => 'nullable|integer|exists:categories,id',
             'color_code' => 'nullable|regex:/^#[0-9A-Fa-f]{6}$/',

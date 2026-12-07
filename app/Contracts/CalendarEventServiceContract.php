@@ -13,11 +13,11 @@ interface CalendarEventServiceContract
 
   public function updateEvent(UpdateCalendarEventDto $dto): ?CalendarEventResponseDto;
 
-  public function deleteEvent(int $eventId): bool;
+  public function deleteEvent(string $slug): bool;
 
-  public function archiveEvent(int $eventId): bool;
+  public function archiveEvent(string $slug): bool;
 
-  public function getEvent(int $eventId): ?CalendarEventResponseDto;
+  public function getEvent(string $slug): ?CalendarEventResponseDto;
 
   public function getUserEvents(int $userId, ?int $limit = 50, ?int $offset = 0): array;
 

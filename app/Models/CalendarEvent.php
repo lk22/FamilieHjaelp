@@ -45,6 +45,11 @@ class CalendarEvent extends Model
         'end_datetime' => 'datetime',
     ];
 
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

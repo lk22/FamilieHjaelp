@@ -165,6 +165,23 @@
     }
 }
 
+.family-calendar {
+    --fc-monarch-primary: #2C6DB6;
+    --fc-monarch-primary-hover: #1e4e8c;
+    --fc-monarch-primary-active: #145a86;
+    --fc-monarch-primary-disabled: #a0aec0;
+    --fc-monarch-primary-text: #ffffff;
+    --fc-monarch-event: #2C6DB6;
+
+    --fc-monarch-event-contrast: #ffffff;
+}
+
+@media (max-width: 1023px) {
+    .family-calendar {
+        min-height: 400px;
+    }
+}
+
 @layer components {
     button {
         font-size: 1rem;

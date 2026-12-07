@@ -4,6 +4,9 @@ use App\Http\Controllers\Onboarding\CreateFamilyController;
 use App\Http\Controllers\Onboarding\CreateFamilyParentsController;
 use App\Http\Controllers\Onboarding\CreateFamilyChildrenController;
 use App\Http\Controllers\Onboarding\VerifyOnboardingSessionController;
+
+use App\Http\Controllers\ProfileCalendarController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +32,10 @@ Route::post('/onboarding/family/create/children', [CreateFamilyChildrenControlle
 
 Route::post('/onboarding/process/complete', [CompleteOnboardingController::class, '__invoke'])
     ->name('api.onboarding.process.complete');
+
+Route::middleware('auth')->group(function() {
+    Route::post('/profile/calendar/event/store', [ProfileCalendarController::class, 'store'])->name('api.profile.calendar.event.store');
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     // Route::post('/onboarding/process/complete/todos', [CompleteOnboardingController::class, 'storeTodos'])

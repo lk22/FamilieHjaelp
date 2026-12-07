@@ -1,23 +1,25 @@
-import { useForm } from '@inertiajs/react'
 import FullCalendar, {
-  type EventApi,
-  type EventInput,
-  type DateSelectInfo,
-  type EventClickInfo,
-  type EventDisplayInfo,
   type CalendarRef,
+  type DateSelectInfo,
+  type EventApi,
+  type EventClickInfo,
+  type EventInput,
+  type EventDisplayInfo
 } from '@fullcalendar/react'
-import themePlugin from '@fullcalendar/react/themes/classic'
+import { useEffect, useRef, useState } from 'react'
+import {useForm, Link} from '@inertiajs/react'
+import themePlugin from '@fullcalendar/react/themes/monarch'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
-import { useEffect, useRef, useState } from 'react'
+import listPlugin from '@fullcalendar/react/list'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 import { Checkbox } from '@/components/ui/checkbox';
 
 import '@fullcalendar/react/skeleton.css'
-import '@fullcalendar/react/themes/classic/theme.css'
-import '@fullcalendar/react/themes/classic/palette.css'
+import '@fullcalendar/react/themes/monarch/theme.css'
+import '@fullcalendar/react/themes/monarch/palettes/blue.css'
 
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 
@@ -54,6 +56,7 @@ interface CalendarEventForm {
 interface CalendarEventItem {
   id: number;
   title: string;
+  slug: string;
   start_datetime: string;
   end_datetime: string | null;
   is_all_day: boolean;
@@ -100,11 +103,22 @@ export default function Index({events}: EventCalendarProps) {
   const [currentSelectInfo, setCurrentSelectInfo] = useState<DateSelectInfo | null>(null)
   const calendarRef = useRef<CalendarRef>(null)
 
+  const isMobile = window.innerWidth <= 768
+  const isMobileOrTablet = useIsMobile(1024)
+
+  const [selectedEvent, setSelectedEvent] = useState<EventApi | null>(null)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+
+  useEffect(() => {
+    calendarRef.current?.getApi().changeView(isMobile ? 'timeGridDay' : 'dayGridMonth')
+  }, [isMobile])
+
   function handleWeekendsToggle() {
     setWeekendsVisible((visible) => !visible)
   }
 
   function handleDateSelect(selectInfo: DateSelectInfo) {
+    console.log("selecting event", selectInfo)
     setCurrentSelectInfo(selectInfo)
     setCreateCalendarDialogOpen(true)
     selectInfo.view.calendar.unselect()
@@ -112,7 +126,8 @@ export default function Index({events}: EventCalendarProps) {
 
   const handleDelete = (clickInfo: EventClickInfo) => {
     setCurrentEventClickInfo(clickInfo)
-    setDeleteDialogOpen(true)
+    console.log(currentEventClickInfo)
+    // setDeleteDialogOpen(true)
     // clickInfo.event.remove()
   }
 
@@ -129,14 +144,17 @@ export default function Index({events}: EventCalendarProps) {
           />
           <FullCalendar
             ref={calendarRef}
-            className='demo-app-calendar'
+            className='family-calendar'
+            colorScheme="light"
             plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
             headerToolbar={{
               left: 'prev,next today',
               center: 'title',
-              right: 'dayGridMonth,timeGridWeek,timeGridDay'
+              right: isMobile ? 'listWeek,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
             }}
             initialView='dayGridMonth'
+            height={isMobileOrTablet ? 'calc(100dvh - 10rem)' : undefined}
+            eventDisplay='block'
             editable={true}
             selectable={true}
             selectMirror={true}
@@ -148,10 +166,19 @@ export default function Index({events}: EventCalendarProps) {
               start: event.start_datetime,
               end: event.end_datetime || undefined,
               allDay: event.is_all_day,
+              color: event.color_code || undefined,
+              extendedProps: {
+                location: event.location || undefined,
+                slug: event.slug || undefined,
+              }
             }))} // alternatively, use the `events` setting to fetch from a feed
             select={handleDateSelect}
             eventContent={renderEventContent} // custom render function
-            eventClick={handleDelete}
+            eventClass={(info) => info.event.id === selectedEventId ? 'family-calendar-event-selected' : ''}
+            eventClick={(info) => {
+              setSelectedEventId(info.event.id)
+              setSelectedEvent(info.event)
+            }}
             eventsSet={handleEvents} // called after events are initialized/added/changed/removed
             /* you can update a remote database when these fire:
             eventAdd={function(){}}
@@ -164,7 +191,7 @@ export default function Index({events}: EventCalendarProps) {
         setDialogClose={() => setCreateCalendarDialogOpen(false)}
         onCreate={async (event) => {
           calendarRef.current?.getApi().addEvent({
-            id: createEventId(),
+            id: `new-${createEventId()}`,
             title: event.title,
             start: event.start_datetime,
             end: event.end_datetime || undefined,
@@ -178,9 +205,31 @@ export default function Index({events}: EventCalendarProps) {
         setDeleteDialogClose={() => setDeleteDialogOpen(false)}
         onDelete={(clickInfo) => {
           clickInfo.event.remove()
+          handleDelete
         }}
         clickInfo={currentEventClickInfo!}
       />
+      <Dialog open={selectedEvent !== null} onOpenChange={(open) => {
+        if (!open) setSelectedEvent(null)
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedEvent?.title}</DialogTitle>
+            <DialogDescription>
+              Details for the selected event.
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <p>Start: {selectedEvent?.start?.toISOString()}</p>
+            <p>End: {selectedEvent?.end?.toISOString()}</p>
+            <p>All Day: {selectedEvent?.allDay ? 'Yes' : 'No'}</p>
+            <p>Location: {selectedEvent?.extendedProps?.location || 'N/A'}</p>
+            <Link href={route('profile.calendar.event.show', {event: selectedEvent?.extendedProps?.slug || ''})}>
+              View Event
+            </Link>
+          </div>
+        </DialogContent>
+      </Dialog>
     </ProfileOverviewLayout>
   )
 }
@@ -227,10 +276,27 @@ const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo
     }
   }, [selectInfo, setData])
 
-  const handleCreateEvent = (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleCreateEvent = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onCreate(data)
-    post(route('profile.calendar.event.store'))
+
+    console.log('Creating event with data:', data)
+
+    const response = await fetch(route('api.profile.calendar.event.store'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+      },
+      body: JSON.stringify(data)
+    })
+
+    const dataResponse = await response.json()
+
+    if (response.status === 201) {
+      onCreate(dataResponse); // set the event on the calendar if the api saves the event successfully
+    }
+
     setDialogClose()
   }
 
