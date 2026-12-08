@@ -7,6 +7,7 @@ class CalendarEventResponseDto
   public function __construct(
     public int $id,
     public string $title,
+    public string $slug,
     public string $start_datetime,
     public ?string $end_datetime,
     public int $user_id,
@@ -31,6 +32,7 @@ class CalendarEventResponseDto
     return new self(
       id: $model->id,
       title: $model->title,
+      slug: $model->slug,
       start_datetime: $model->start_datetime?->toIso8601String(),
       end_datetime: $model->end_datetime?->toIso8601String(),
       user_id: $model->user_id,
@@ -56,6 +58,7 @@ class CalendarEventResponseDto
     return [
       'id' => $this->id,
       'title' => $this->title,
+      'slug' => $this->slug,
       'start_datetime' => $this->start_datetime,
       'end_datetime' => $this->end_datetime,
       'user_id' => $this->user_id,

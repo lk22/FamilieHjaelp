@@ -12,7 +12,6 @@ import themePlugin from '@fullcalendar/react/themes/monarch'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
-import listPlugin from '@fullcalendar/react/list'
 import { useIsMobile } from '@/hooks/use-mobile'
 
 import { Checkbox } from '@/components/ui/checkbox';
@@ -205,7 +204,7 @@ export default function Index({events}: EventCalendarProps) {
         setDeleteDialogClose={() => setDeleteDialogOpen(false)}
         onDelete={(clickInfo) => {
           clickInfo.event.remove()
-          handleDelete
+          handleDelete?.(clickInfo)
         }}
         clickInfo={currentEventClickInfo!}
       />
@@ -250,7 +249,7 @@ interface CreateCalendarEventDialogProps {
 
 
 const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo}: CreateCalendarEventDialogProps) => {
-  const { post, data, setData, processing } = useForm<CalendarEventForm>({
+  const {data, setData, processing } = useForm<CalendarEventForm>({
     title: '',
     start_datetime: '',
     end_datetime: '',

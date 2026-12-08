@@ -172,24 +172,22 @@ class CalendarEventRepositoryTest extends TestCase
     {
         $event = CalendarEvent::factory()->create();
 
-        $success = $this->repository->delete($event->id);
+        $success = $this->repository->delete($event);
 
         $this->assertTrue($success);
         $this->assertDatabaseMissing('calendar_events', ['id' => $event->id]);
     }
 
-    public function test_repository_returns_false_deleting_non_existent_event(): void
+    public function test_repository_returns_null_finding_non_existent_slug(): void
     {
-        $success = $this->repository->delete(99999);
-
-        $this->assertFalse($success);
+        $this->assertNull($this->repository->getBySlug('non-existent-event'));
     }
 
     public function test_repository_can_archive_event(): void
     {
         $event = CalendarEvent::factory()->create(['is_archived' => false]);
 
-        $success = $this->repository->archive($event->id);
+        $success = $this->repository->archive($event);
 
         $this->assertTrue($success);
         $this->assertDatabaseHas('calendar_events', [

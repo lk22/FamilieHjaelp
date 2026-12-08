@@ -72,10 +72,10 @@ class ProfileCalendarControllerTest extends TestCase
 
     public function test_show_returns_single_event(): void
     {
-        $event = CalendarEvent::factory()->create();
+        $event = CalendarEvent::factory()->create(['family_id' => $this->family->id]);
 
         $response = $this->actingAs($this->user)->get(
-            route('profile.calendar.show', $event->id)
+            route('profile.calendar.show', $event->slug)
         );
 
         $response->assertStatus(200);
@@ -171,7 +171,7 @@ class ProfileCalendarControllerTest extends TestCase
 
     public function test_update_modifies_event(): void
     {
-        $event = CalendarEvent::factory()->create();
+        $event = CalendarEvent::factory()->create(['family_id' => $this->family->id]);
 
         $updateData = [
             'title' => 'Updated Title',
@@ -179,7 +179,7 @@ class ProfileCalendarControllerTest extends TestCase
         ];
 
         $response = $this->actingAs($this->user)->patchJson(
-            route('profile.calendar.update', $event->id),
+            route('profile.calendar.update', $event->slug),
             $updateData
         );
 
@@ -202,7 +202,7 @@ class ProfileCalendarControllerTest extends TestCase
         $event = CalendarEvent::factory()->create();
 
         $response = $this->actingAs($this->user)->patchJson(
-            route('profile.calendar.update', $event->id),
+            route('profile.calendar.update', $event->slug),
             ['start_datetime' => 'invalid']
         );
 
@@ -211,10 +211,10 @@ class ProfileCalendarControllerTest extends TestCase
 
     public function test_destroy_deletes_event(): void
     {
-        $event = CalendarEvent::factory()->create();
+        $event = CalendarEvent::factory()->create(['family_id' => $this->family->id]);
 
         $response = $this->actingAs($this->user)->deleteJson(
-            route('profile.calendar.destroy', $event->id)
+            route('profile.calendar.destroy', $event->slug)
         );
 
         $response->assertStatus(200)
@@ -234,10 +234,10 @@ class ProfileCalendarControllerTest extends TestCase
 
     public function test_archive_marks_event_archived(): void
     {
-        $event = CalendarEvent::factory()->create(['is_archived' => false]);
+        $event = CalendarEvent::factory()->create(['family_id' => $this->family->id, 'is_archived' => false]);
 
         $response = $this->actingAs($this->user)->postJson(
-            route('profile.calendar.archive', $event->id)
+            route('profile.calendar.archive', $event->slug)
         );
 
         $response->assertStatus(200)

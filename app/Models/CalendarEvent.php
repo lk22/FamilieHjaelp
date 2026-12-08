@@ -24,6 +24,7 @@ class CalendarEvent extends Model
         'family_id',
         'tagged_family_member_id',
         'title',
+        'slug',
         'start_datetime',
         'end_datetime',
         'is_all_day',

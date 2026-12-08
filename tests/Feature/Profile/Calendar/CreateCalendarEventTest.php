@@ -51,15 +51,18 @@ class CreateCalendarEventTest extends TestCase
                 'event' => [
                     'id',
                     'title',
+                    'slug',
                     'start_datetime',
                     'end_datetime',
                     'user_id',
                     'family_id',
                 ]
-            ]);
+            ])
+            ->assertJsonPath('event.slug', 'team-meeting');
 
         $this->assertDatabaseHas('calendar_events', [
             'title' => 'Team Meeting',
+            'slug' => 'team-meeting',
             'user_id' => $this->user->id,
             'family_id' => $this->family->id,
             'location' => 'Conference Room A',

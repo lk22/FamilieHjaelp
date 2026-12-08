@@ -34,8 +34,7 @@ class CreateCalendarEventRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'start_datetime' => 'required|date_format:Y-m-d\TH:i',
-            // 'end_datetime' => 'nullable|date_format:Y-m-d\TH:i|after:start_datetime',
-            'end_datetime' => 'nullable|date_format:Y-m-d\TH:i',
+            'end_datetime' => 'nullable|date_format:Y-m-d\TH:i|after:start_datetime',
             'is_all_day' => 'boolean',
             'category_id' => 'nullable|integer|exists:categories,id',
             'color_code' => 'nullable|regex:/^#[0-9A-Fa-f]{6}$/',

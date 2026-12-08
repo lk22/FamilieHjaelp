@@ -19,7 +19,7 @@ interface CalendarEventRepositoryContract
 
   public function archive(CalendarEvent $event): bool;
 
-  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false): ?CalendarEvent;
+  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false, ?int $familyId = null): ?CalendarEvent;
 
   public function getByUser(int $userId, ?int $limit = 50, ?int $offset = 0): array;
 

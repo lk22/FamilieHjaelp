@@ -42,6 +42,7 @@ class CalendarEventUITest extends TestCase
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Profile/Calendar/Index')
             ->where('events.0.title', 'Important Meeting')
+            ->where('events.0.slug', $event->slug)
             ->where('events.0.location', 'Conference Room A')
             ->where('events.0.is_all_day', false)
         );
@@ -50,13 +51,14 @@ class CalendarEventUITest extends TestCase
     public function test_calendar_show_page_displays_event(): void
     {
         $event = CalendarEvent::factory()->create([
+            'family_id' => $this->family->id,
             'title' => 'Team Standup',
             'assigned_note_id' => null,
             'location' => 'Zoom',
         ]);
 
         $response = $this->actingAs($this->user)->get(
-            route('profile.calendar.event.show', $event->id)
+            route('profile.calendar.event.show', $event->slug)
         );
 
         $response->assertInertia(fn (Assert $page) => $page

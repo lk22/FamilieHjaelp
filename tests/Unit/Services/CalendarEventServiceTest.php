@@ -146,7 +146,7 @@ class CalendarEventServiceTest extends TestCase
     {
         $event = CalendarEvent::factory()->create();
 
-        $success = $this->service->deleteEvent($event->id);
+        $success = $this->service->deleteEvent($event->slug);
 
         $this->assertTrue($success);
         $this->assertDatabaseMissing('calendar_events', ['id' => $event->id]);
@@ -154,7 +154,7 @@ class CalendarEventServiceTest extends TestCase
 
     public function test_service_returns_false_deleting_non_existent_event(): void
     {
-        $success = $this->service->deleteEvent(99999);
+        $success = $this->service->deleteEvent('non-existent-event');
 
         $this->assertFalse($success);
     }
@@ -163,7 +163,7 @@ class CalendarEventServiceTest extends TestCase
     {
         $event = CalendarEvent::factory()->create(['is_archived' => false]);
 
-        $success = $this->service->archiveEvent($event->id);
+        $success = $this->service->archiveEvent($event->slug);
 
         $this->assertTrue($success);
         $this->assertTrue((bool)$event->fresh()->is_archived);
@@ -173,7 +173,7 @@ class CalendarEventServiceTest extends TestCase
     {
         $event = CalendarEvent::factory()->create();
 
-        $response = $this->service->getEvent($event->id);
+        $response = $this->service->getEvent($event->slug);
 
         $this->assertNotNull($response);
         $this->assertEquals($event->id, $response->id);
@@ -181,7 +181,7 @@ class CalendarEventServiceTest extends TestCase
 
     public function test_service_returns_null_getting_non_existent_event(): void
     {
-        $response = $this->service->getEvent(99999);
+        $response = $this->service->getEvent('non-existent-event');
 
         $this->assertNull($response);
     }

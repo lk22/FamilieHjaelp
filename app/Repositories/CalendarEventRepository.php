@@ -153,10 +153,15 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
       ->all();
   }
 
-  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false): CalendarEvent
+  public function getBySlug(string $slug, ?int $limit = 50, ?int $offset = 0, $isArchived = false, ?int $familyId = null): ?CalendarEvent
   {
-    return CalendarEvent::where('slug', $slug)
-      ->where('is_archived', $isArchived)
+    $query = CalendarEvent::where('slug', $slug)->where('is_archived', $isArchived);
+
+    if ($familyId !== null) {
+      $query->where('family_id', $familyId);
+    }
+
+    return $query
       ->orderBy('start_datetime', 'asc')
       ->limit($limit)
       ->offset($offset)

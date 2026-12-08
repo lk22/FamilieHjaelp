@@ -40,16 +40,18 @@ class UpdateAndDeleteCalendarEventTest extends TestCase
         ];
 
         $response = $this->actingAs($this->user)->patchJson(
-            route('profile.calendar.update', $this->event->id),
+            route('profile.calendar.update', $this->event->slug),
             $updateData
         );
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['message', 'event']);
+            ->assertJsonStructure(['message', 'event'])
+            ->assertJsonPath('event.slug', 'updated-meeting');
 
         $this->assertDatabaseHas('calendar_events', [
             'id' => $this->event->id,
             'title' => 'Updated Meeting',
+            'slug' => 'updated-meeting',
             'location' => 'New Location',
             'color_code' => '#00FF00',
         ]);
@@ -68,7 +70,7 @@ class UpdateAndDeleteCalendarEventTest extends TestCase
     public function test_user_can_delete_calendar_event(): void
     {
         $response = $this->actingAs($this->user)->deleteJson(
-            route('profile.calendar.destroy', $this->event->id)
+            route('profile.calendar.destroy', $this->event->slug)
         );
 
         $response->assertStatus(200)
@@ -91,7 +93,7 @@ class UpdateAndDeleteCalendarEventTest extends TestCase
     public function test_user_can_archive_calendar_event(): void
     {
         $response = $this->actingAs($this->user)->postJson(
-            route('profile.calendar.archive', $this->event->id)
+            route('profile.calendar.archive', $this->event->slug)
         );
 
         $response->assertStatus(200)
@@ -112,10 +114,44 @@ class UpdateAndDeleteCalendarEventTest extends TestCase
         $response->assertStatus(404);
     }
 
+    public function test_events_from_other_families_cannot_be_accessed_or_modified(): void
+    {
+        $otherEvent = CalendarEvent::factory()->create(['family_id' => Family::factory()->create()->id]);
+
+        $this->actingAs($this->user)->get(route('profile.calendar.show', $otherEvent->slug))->assertNotFound();
+        $this->actingAs($this->user)->patchJson(route('profile.calendar.update', $otherEvent->slug), [
+            'title' => 'Changed',
+        ])->assertNotFound();
+        $this->actingAs($this->user)->deleteJson(route('profile.calendar.destroy', $otherEvent->slug))->assertNotFound();
+        $this->actingAs($this->user)->postJson(route('profile.calendar.archive', $otherEvent->slug))->assertNotFound();
+
+        $this->assertDatabaseHas('calendar_events', [
+            'id' => $otherEvent->id,
+            'title' => $otherEvent->title,
+            'is_archived' => false,
+        ]);
+    }
+
+    public function test_delete_resolves_duplicate_slugs_within_the_users_family(): void
+    {
+        $otherEvent = CalendarEvent::factory()->create([
+            'family_id' => Family::factory()->create()->id,
+            'slug' => $this->event->slug,
+            'start_datetime' => now()->subDay(),
+        ]);
+
+        $this->actingAs($this->user)
+            ->deleteJson(route('profile.calendar.destroy', $this->event->slug))
+            ->assertOk();
+
+        $this->assertDatabaseMissing('calendar_events', ['id' => $this->event->id]);
+        $this->assertDatabaseHas('calendar_events', ['id' => $otherEvent->id]);
+    }
+
     public function test_update_validates_start_datetime(): void
     {
         $response = $this->actingAs($this->user)->patchJson(
-            route('profile.calendar.update', $this->event->id),
+            route('profile.calendar.update', $this->event->slug),
             ['start_datetime' => 'invalid-date']
         );
 
@@ -126,7 +162,7 @@ class UpdateAndDeleteCalendarEventTest extends TestCase
     public function test_update_can_toggle_all_day(): void
     {
         $response = $this->actingAs($this->user)->patchJson(
-            route('profile.calendar.update', $this->event->id),
+            route('profile.calendar.update', $this->event->slug),
             ['is_all_day' => true]
         );
 

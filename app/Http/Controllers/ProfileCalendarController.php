@@ -45,7 +45,8 @@ class ProfileCalendarController extends Controller
      */
     public function show(string $slug): Response
     {
-        $event = $this->calendarRepository->getBySlug($slug);
+        $familyId = auth()->user()->family_id;
+        $event = $familyId === null ? null : $this->calendarRepository->getBySlug($slug, familyId: $familyId);
 
         if ($event === null) {
             abort(404, 'Calendar event not found');
@@ -115,8 +116,15 @@ class ProfileCalendarController extends Controller
             ], 422);
         }
 
+        $familyId = auth()->user()->family_id;
+        $event = $familyId === null ? null : $this->calendarRepository->getBySlug($slug, familyId: $familyId);
+
+        if ($event === null) {
+            return response()->json(['error' => 'Calendar event not found'], 404);
+        }
+
         $dto = new UpdateCalendarEventDto(
-            slug: $slug,
+            id: $event->id,
             title: $validated['title'] ?? null,
             start_datetime: $validated['start_datetime'] ?? null,
             end_datetime: $validated['end_datetime'] ?? null,
@@ -151,9 +159,8 @@ class ProfileCalendarController extends Controller
      */
     public function destroy(string $slug): JsonResponse
     {
-        $event = $this->calendarRepository->getBySlug($slug);
-
-        $success = $this->calendarService->deleteEventBySlug($slug);
+        $familyId = auth()->user()->family_id;
+        $success = $familyId !== null && $this->calendarService->deleteEvent($slug, $familyId);
 
         if (!$success) {
             return response()->json(
@@ -170,9 +177,8 @@ class ProfileCalendarController extends Controller
      */
     public function archive(string $slug): JsonResponse
     {
-        $event = $this->calendarRepository->getBySlug($slug);
-
-        $success = $this->calendarService->archiveEventBySlug($slug);
+        $familyId = auth()->user()->family_id;
+        $success = $familyId !== null && $this->calendarService->archiveEvent($slug, $familyId);
 
         if (!$success) {
             return response()->json(
