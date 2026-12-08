@@ -130,7 +130,7 @@ const ProfileOverviewHomeContent = ({
                         >
                             <div className="p-6 flex flex-col justify-between h-full">
                                 <div className="mb-4">
-                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har 4 aftaler idag</h2>
+                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har 4 vigtige aftaler</h2>
                                     <p className="mb-4 text-sm leading-relaxed text-white/90 group-hover:text-white transition-colors">
                                         Se dine kommende aftaler og vigtige datoer.
                                     </p>
