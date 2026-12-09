@@ -18,6 +18,10 @@ return new class extends Migration
             $table->unsignedBigInteger('family_id');
             $table->unsignedBigInteger('calendar_event_id'); // caelndar
             $table->unsignedBigInteger('assigned_member_id');
+            $table->foreignIdFor(\App\Models\User::class, 'user_id')->constrained();
+            $table->foreignIdFor(\App\Models\Family::class, 'family_id')->constrained();
+            $table->foreignIdFor(\App\Models\CalendarEvent::class, 'calendar_event_id')->constrained();
+            $table->foreignIdFor(\App\Models\User::class, 'assigned_member_id')->constrained();
             $table->string('title');
             $table->text('description');
             $table->boolean('is_completed');
