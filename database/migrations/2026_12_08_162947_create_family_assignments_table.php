@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\CalendarEvent;
+use App\Models\Family;
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,22 +16,18 @@ return new class extends Migration
     {
         Schema::create('family_assignments', function (Blueprint $table) {
             $table->id();
-            $table->string('locale');
-            $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('family_id');
-            $table->unsignedBigInteger('calendar_event_id'); // caelndar
-            $table->unsignedBigInteger('assigned_member_id');
-            $table->foreignIdFor(\App\Models\User::class, 'user_id')->constrained();
-            $table->foreignIdFor(\App\Models\Family::class, 'family_id')->constrained();
-            $table->foreignIdFor(\App\Models\CalendarEvent::class, 'calendar_event_id')->constrained();
-            $table->foreignIdFor(\App\Models\User::class, 'assigned_member_id')->constrained();
+            $table->string('locale')->default('da');
+            $table->foreignIdFor(User::class, 'user_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Family::class, 'family_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(CalendarEvent::class, 'calendar_event_id')->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(User::class, 'assigned_member_id')->constrained()->cascadeOnDelete();
             $table->string('title');
-            $table->text('description');
-            $table->boolean('is_completed');
-            $table->boolean('is_archived');
-            $table->boolean('is_important');
-            $table->datetime('completed_at');
-            $table->datetime('archived_at');
+            $table->text('description')->nullable();
+            $table->boolean('is_completed')->default(false);
+            $table->boolean('is_archived')->default(false);
+            $table->boolean('is_important')->default(false);
+            $table->dateTime('completed_at')->nullable();
+            $table->dateTime('archived_at')->nullable();
             $table->timestamps();
         });
     }

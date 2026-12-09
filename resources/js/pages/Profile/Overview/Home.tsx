@@ -167,7 +167,7 @@ const ProfileOverviewHomeContent = ({
 
                         {/* Tips & Tricks Card */}
                         <a
-                            href={route('profile.todos')}
+                            href={route('profile.assignments.index')}
                             className="group block bg-gradient-to-br from-emerald-300 to-teal-200 rounded-xl shadow-md transition-colors duration-200 hover:from-emerald-400 hover:to-teal-300"
                         >
                             <div className="p-6 h-full flex flex-col justify-between">

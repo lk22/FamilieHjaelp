@@ -7,6 +7,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileOverviewController;
 use App\Http\Controllers\ProfileNotesController;
 use App\Http\Controllers\ProfileCalendarController;
+use App\Http\Controllers\FamilyAssignmentController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -136,6 +137,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/app/profile/notes/{note}', [ProfileNotesController::class, 'update'])->name('profile.notes.update');
         Route::delete('/app/profile/notes/{note}', [ProfileNotesController::class, 'destroy'])->name('profile.notes.destroy');
         Route::post('/app/profile/notes/archive/{note}', [ProfileNotesController::class, 'archive'])->name('profile.notes.archive');
+
+        /**
+         * Family assignment management
+         */
+        Route::prefix('app/profile/assignments')->name('profile.assignments.')->controller(FamilyAssignmentController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/{assignment}/edit', 'edit')->name('edit');
+            Route::get('/{assignment}', 'show')->name('show');
+            Route::put('/{assignment}', 'update')->name('update');
+            Route::delete('/{assignment}', 'destroy')->name('destroy');
+            Route::patch('/{assignment}/complete', 'toggleCompleted')->name('complete');
+            Route::patch('/{assignment}/archive', 'toggleArchived')->name('archive');
+        });
 
         /**
          * Profile assignment routes
