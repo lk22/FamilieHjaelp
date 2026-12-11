@@ -19,7 +19,10 @@ class FamilyAssignmentController extends Controller
     public function index(Request $request): Response
     {
         $familyId = $this->familyId($request);
-        $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true);
+        $isImportant = $request->query('is_important', false) ?? false;
+
+        $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true, isImportant: $isImportant);
+        // $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true);
 
         return inertia('Profile/Assignments/Index', [
             ...$this->formOptions($familyId),

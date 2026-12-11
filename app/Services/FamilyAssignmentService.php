@@ -12,9 +12,9 @@ class FamilyAssignmentService implements FamilyAssignmentServiceContract
         private FamilyAssignmentRepositoryContract $repository,
     ) {}
 
-    public function getFamilyAssignments(int $familyId, bool $includeArchived = false): array
+    public function getFamilyAssignments(int $familyId, bool $includeArchived = false, bool $isImportant = false): array
     {
-        return $this->repository->getByFamily($familyId, $includeArchived);
+        return $this->repository->getByFamily($familyId, $includeArchived, $isImportant);
     }
 
     public function getCalendarEventsForFamily(int $familyId): array

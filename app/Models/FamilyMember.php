@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\FamilyAssignment;
+use App\Models\Note;
 
 class FamilyMember extends Model
 {
@@ -48,5 +50,10 @@ class FamilyMember extends Model
     public function notes()
     {
         return $this->hasMany(Note::class, 'family_member_id');
+    }
+
+    public function assignments()
+    {
+        return $this->hasMany(FamilyAssignment::class, 'family_member_id');
     }
 }

@@ -11,6 +11,7 @@ use App\Models\FamilyChild;
 use App\Models\FamilyMember;
 use App\Models\Note;
 use App\Models\CalendarEvent;
+use App\Models\Assignment;
 
 class Family extends Model
 {
@@ -53,5 +54,10 @@ class Family extends Model
     public function calendarEvents(): HasMany
     {
         return $this->hasMany(CalendarEvent::class, 'family_id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(FamilyAssignment::class, 'family_id');
     }
 }

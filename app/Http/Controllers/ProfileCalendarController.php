@@ -62,7 +62,6 @@ class ProfileCalendarController extends Controller
      */
     public function store(CreateCalendarEventRequest $request): JsonResponse
     {
-
         $validated = $request->validated();
         if ( ! $request->validated() ) {
             return response()->json([
@@ -79,7 +78,7 @@ class ProfileCalendarController extends Controller
             tagged_family_member_id: $validated['tagged_family_member_id'] ?? null,
             is_all_day: $validated['is_all_day'] ?? false,
             category_id: $validated['category_id'] ?? null,
-            color_code: $validated['color_code'] ?? null,
+            color_code: $validated['color_code'] ?? '#000000',
             location: $validated['location'] ?? null,
             has_reminder: $validated['has_reminder'] ?? false,
             reminder_minutes_before: $validated['reminder_minutes_before'] ?? null,
@@ -89,6 +88,7 @@ class ProfileCalendarController extends Controller
         );
 
         $response = $this->calendarService->createEvent($dto);
+        // dd($response);
 
         if ($response === null) {
             return response()->json(

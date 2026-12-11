@@ -6,7 +6,7 @@ use App\Models\FamilyAssignment;
 
 interface FamilyAssignmentServiceContract
 {
-    public function getFamilyAssignments(int $familyId, bool $includeArchived = false): array;
+    public function getFamilyAssignments(int $familyId, bool $includeArchived = false, bool $isImportant = false): array;
 
     public function getCalendarEventsForFamily(int $familyId): array;
 

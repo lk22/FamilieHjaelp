@@ -50,11 +50,18 @@ interface CalendarEvent {
     location: string;
 }
 
+interface Assignment {
+    id: number;
+    title: string;
+    is_completed: boolean;
+}
+
 interface ProfileOverviewHomeProps {
     notes: Note[];
     family: IFamily;
     calendarEvents: CalendarEvent[];
     todaysEvents: CalendarEvent[];
+    assignments: Assignment[]; // Replace 'any' with the appropriate type for assignments
 }
 
 
@@ -63,10 +70,13 @@ const ProfileOverviewHomeContent = ({
     family,
     calendarEvents,
     todaysEvents,
+    assignments,
 }: ProfileOverviewHomeProps) => {
     const FamilyMembers = Array.isArray(family.members) ? family.members : [];
+    const familyChildren = Array.isArray(family.children) ? family.children : [];
     const notesCount = Array.isArray(notes) ? notes.length : 0;
     const calendarEventsCount = Array.isArray(calendarEvents) ? calendarEvents.length : 0;
+    const assignmentsCount = Array.isArray(assignments) ? assignments.length : 0;
 
     // TODO: when selecting a member update the state or perform an action based on the selected member
     const handleChangeFamilyMember = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -87,13 +97,23 @@ const ProfileOverviewHomeContent = ({
                     <p className="text-base md:text-lg leading-relaxed max-w-2xl text-gray-700">
                         Familie: {family.name} ({family.family_size} medlemmer, {family.children_count} børn)
                     </p>
+
                     <form action={route('profile.home')}>
                         <select name="familyMember" id="familyMember" onChange={handleChangeFamilyMember}>
-                            {FamilyMembers.map((member) => (
-                                <option key={member.id} value={member.id}>
-                                    {member.name}
-                                </option>
-                            ))}
+                            <optgroup label="Voksne">
+                                {FamilyMembers.map((member) => (
+                                    <option key={member.id} value={member.id}>
+                                        {member.name}
+                                    </option>
+                                ))}
+                            </optgroup>
+                            <optgroup label="Børn">
+                                {familyChildren.map((child) => (
+                                    <option key={child.id} value={child.id}>
+                                        {child.name}
+                                    </option>
+                                ))}
+                            </optgroup>
                         </select>
                     </form>
                 </section>
@@ -123,7 +143,7 @@ const ProfileOverviewHomeContent = ({
 
                         {/* Important Agreements Card */}
                         <a
-                            href="https://familierogsorg.dk/"
+                            href={route('profile.assignments.index', {is_important: true})}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group block bg-gradient-to-br from-blue-700 to-blue-500 rounded-xl shadow-md transition-colors duration-200 hover:from-blue-800 hover:to-blue-600"
@@ -172,7 +192,7 @@ const ProfileOverviewHomeContent = ({
                         >
                             <div className="p-6 h-full flex flex-col justify-between">
                                 <div className="mb-4">
-                                    <h2 className="text-xl font-semibold mb-2 text-blue-950">Du har 10 opgaver</h2>
+                                    <h2 className="text-xl font-semibold mb-2 text-blue-950">Du har {assignmentsCount ?? '10'} {assignmentsCount === 1 ? 'opgave' : 'opgaver'}</h2>
                                     <p className="mb-4 text-sm leading-relaxed text-blue-900/80 group-hover:text-blue-900 transition-colors">
                                         Få styr over alle familiens opgaver
                                     </p>
@@ -208,7 +228,7 @@ const ProfileOverviewHomeContent = ({
                             )} */}
                         </div>
                         <div className="w-6/12 flex items-center justify-end">
-                            <Link href="#" className="ms-8 inline-flex items-center px-3 py-1.5 bg-blue-900 backdrop-blur-sm rounded-md font-semibold text-white text-sm group-hover:bg-blue-950 transition-colors duration-200 float-right">
+                            <Link href={route('profile.calendar.index')} className="ms-8 inline-flex items-center px-3 py-1.5 bg-blue-900 backdrop-blur-sm rounded-md font-semibold text-white text-sm group-hover:bg-blue-950 transition-colors duration-200 float-right">
                                 Se kalender →
                             </Link>
                         </div>
@@ -247,6 +267,7 @@ export default function ProfileOverviewHome({
     notes,
     calendarEvents,
     todaysEvents,
+    assignments,
 }: ProfileOverviewHomeProps) {
     return (
         <OnboardingProvider>
@@ -255,6 +276,7 @@ export default function ProfileOverviewHome({
                 calendarEvents={calendarEvents}
                 todaysEvents={todaysEvents}
                 notes={notes}
+                assignments={assignments}
             />
         </OnboardingProvider>
     );

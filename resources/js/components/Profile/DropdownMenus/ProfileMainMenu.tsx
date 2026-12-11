@@ -93,23 +93,18 @@ export function ProfileMainMenu({ setIsLoggingOutDialog }: ProfileMainMenuProps)
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent">
-                                <Link href={route('profile.todos')} className="text-lg text-white hover:underline">
-                                    {route().current('profile.todos') ? 'Opgaver' : 'Gå til Opgaver'}
+                                <Link href={route('profile.calendar.index')} className="text-lg text-white hover:underline">
+                                    {route().current('profile.calendar.index') ? 'Kalender' : 'Gå til Kalender'}
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent">
                                 <Link href={route('profile.assignments.index')} className="text-lg text-white hover:underline">
-                                    Familieopgaver
+                                    {route().current('profile.assignments.index') ? 'Familie opgaver' : 'Gå til Opgaver'}
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent">
                                 <Link href={route('profile.notes')} className="text-lg text-white hover:underline">
-                                    {route().current('profile.notes') ? 'Noter' : 'Gå til noter'}
-                                </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="focus:bg-transparent">
-                                <Link href={route('profile.todos')} className="text-lg text-white hover:underline">
-                                    {route().current('profile.notifications') ? 'Notifikationer' : 'Gå til notifikationer'}
+                                    {route().current('profile.notes.index') ? 'Noter' : 'Gå til noter'}
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent" onClick={() => setIsLoggingOutDialog(true)}>

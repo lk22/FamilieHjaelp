@@ -136,55 +136,55 @@ export default function Index({events}: EventCalendarProps) {
 
   return (
     <ProfileOverviewLayout title="Calendar">
-          <Sidebar
-            weekendsVisible={weekendsVisible}
-            handleWeekendsToggle={handleWeekendsToggle}
-            currentEvents={currentEvents}
-          />
-          <FullCalendar
-            ref={calendarRef}
-            className='family-calendar'
-            colorScheme="light"
-            plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
-            headerToolbar={{
-              left: 'prev,next today',
-              center: 'title',
-              right: isMobile ? 'listWeek,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-            }}
-            initialView='dayGridMonth'
-            height={isMobileOrTablet ? 'calc(100dvh - 10rem)' : undefined}
-            eventDisplay='block'
-            editable={true}
-            selectable={true}
-            selectMirror={true}
-            dayMaxEvents={true}
-            weekends={weekendsVisible}
-            initialEvents={events.map(event => ({
-              id: String(event.id),
-              title: event.title,
-              start: event.start_datetime,
-              end: event.end_datetime || undefined,
-              allDay: event.is_all_day,
-              color: event.color_code || undefined,
-              extendedProps: {
-                location: event.location || undefined,
-                slug: event.slug || undefined,
-              }
-            }))} // alternatively, use the `events` setting to fetch from a feed
-            select={handleDateSelect}
-            eventContent={renderEventContent} // custom render function
-            eventClass={(info) => info.event.id === selectedEventId ? 'family-calendar-event-selected' : ''}
-            eventClick={(info) => {
-              setSelectedEventId(info.event.id)
-              setSelectedEvent(info.event)
-            }}
-            eventsSet={handleEvents} // called after events are initialized/added/changed/removed
-            /* you can update a remote database when these fire:
-            eventAdd={function(){}}
-            eventChange={function(){}}
-            eventRemove={function(){}}
-            */
-          />
+        <Sidebar
+          weekendsVisible={weekendsVisible}
+          handleWeekendsToggle={handleWeekendsToggle}
+          currentEvents={currentEvents}
+        />
+        <FullCalendar
+          ref={calendarRef}
+          className='family-calendar'
+          colorScheme="light"
+          plugins={[themePlugin, dayGridPlugin, timeGridPlugin, interactionPlugin]}
+          headerToolbar={{
+            left: 'prev,next today',
+            center: 'title',
+            right: isMobile ? 'listWeek,timeGridDay' : 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
+          }}
+          initialView='dayGridMonth'
+          height={isMobileOrTablet ? 'calc(100dvh - 10rem)' : undefined}
+          eventDisplay='block'
+          editable={true}
+          selectable={true}
+          selectMirror={true}
+          dayMaxEvents={true}
+          weekends={weekendsVisible}
+          initialEvents={events.map(event => ({
+            id: String(event.id),
+            title: event.title,
+            start: event.start_datetime,
+            end: event.end_datetime || undefined,
+            allDay: event.is_all_day,
+            color: event.color_code || undefined,
+            extendedProps: {
+              location: event.location || undefined,
+              slug: event.slug || undefined,
+            }
+          }))} // alternatively, use the `events` setting to fetch from a feed
+          select={handleDateSelect}
+          eventContent={renderEventContent} // custom render function
+          eventClass={(info) => info.event.id === selectedEventId ? 'family-calendar-event-selected' : ''}
+          eventClick={(info) => {
+            setSelectedEventId(info.event.id)
+            setSelectedEvent(info.event)
+          }}
+          eventsSet={handleEvents} // called after events are initialized/added/changed/removed
+          /* you can update a remote database when these fire:
+          eventAdd={function(){}}
+          eventChange={function(){}}
+          eventRemove={function(){}}
+          */
+        />
       <CreateCalendarEventDialog
         isOpen={createCalendarEventDialogOpen}
         setDialogClose={() => setCreateCalendarDialogOpen(false)}
@@ -193,7 +193,7 @@ export default function Index({events}: EventCalendarProps) {
             id: `new-${createEventId()}`,
             title: event.title,
             start: event.start_datetime,
-            end: event.end_datetime || undefined,
+            end: event.end_datetime,
             allDay: event.is_all_day,
           })
         }}
@@ -251,11 +251,11 @@ interface CreateCalendarEventDialogProps {
 const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo}: CreateCalendarEventDialogProps) => {
   const {data, setData, processing } = useForm<CalendarEventForm>({
     title: '',
-    start_datetime: '',
-    end_datetime: '',
+    start_datetime: selectInfo?.startStr || '',
+    end_datetime: selectInfo?.endStr || '',
     is_all_day: false,
     category_id: undefined,
-    color_code: '',
+    color_code: '#000000',
     location: '',
     has_reminder: false,
     reminder_minutes_before: undefined,
@@ -292,10 +292,7 @@ const CreateCalendarEventDialog = ({isOpen, setDialogClose, onCreate, selectInfo
 
     const dataResponse = await response.json()
 
-    if (response.status === 201) {
-      onCreate(dataResponse); // set the event on the calendar if the api saves the event successfully
-    }
-
+    onCreate(dataResponse); // call onCreate even if the status is not 201 to handle any response
     setDialogClose()
   }
 
@@ -475,9 +472,10 @@ function DeleteCalendarEventDialog({isOpen, setDeleteDialogClose, onDelete, clic
 function renderEventContent(eventInfo: EventDisplayInfo) {
   return (
     <>
-      <b>{eventInfo.timeText}</b>
-      <i>{eventInfo.event.title}</i>
-      <p>Leo Knudsen laursen</p>
+      <span className="flex gap-4">
+        <b>{eventInfo.timeText}</b>
+        <i>{eventInfo.event.title}</i>
+      </span>
     </>
   )
 }

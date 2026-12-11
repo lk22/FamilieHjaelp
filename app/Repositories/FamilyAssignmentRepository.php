@@ -9,7 +9,7 @@ use App\Models\User;
 
 class FamilyAssignmentRepository implements FamilyAssignmentRepositoryContract
 {
-    public function getByFamily(int $familyId, bool $includeArchived = false): array
+    public function getByFamily(int $familyId, bool $includeArchived = false, bool $isImportant = false): array
     {
         return FamilyAssignment::with([
             'calendarEvent:id,title,slug',
@@ -17,7 +17,7 @@ class FamilyAssignmentRepository implements FamilyAssignmentRepositoryContract
         ])
             ->where('family_id', $familyId)
             ->when(! $includeArchived, fn ($query) => $query->where('is_archived', false))
-            ->orderByDesc('is_important')
+            ->when($isImportant, fn ($query) => $query->orderByDesc('is_important'))
             ->orderBy('created_at')
             ->get()
             ->all();

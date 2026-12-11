@@ -489,6 +489,16 @@ select option::checkmark {
   color: #1d4ed8;
   font-size: 1rem;
 }
+    select optgroup {
+        font-weight: 700;
+        padding: 5px;
+    }
+
+}
+
+select optgroup {
+    font-weight: 700;
+    padding: 5px;
 }
 
 .ce-block__content {
