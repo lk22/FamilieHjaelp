@@ -59,6 +59,8 @@ class FamilyAssignmentTest extends TestCase
                 ->has('assignments', 1)
                 ->where('assignments.0.id', $assignment->id)
                 ->where('assignments.0.assigned_member.name', $this->assignee->name)
+                ->where('calendarEvents.0.id', $this->event->id)
+                ->has('members', 2)
             );
 
         $this->actingAs($this->owner)
@@ -89,6 +91,8 @@ class FamilyAssignmentTest extends TestCase
                 ->component('Profile/Assignments/Show')
                 ->where('assignment.id', $assignment->id)
                 ->where('assignment.calendar_event.title', $this->event->title)
+                ->where('calendarEvents.0.id', $this->event->id)
+                ->has('members', 2)
             );
 
         $this->actingAs($this->owner)

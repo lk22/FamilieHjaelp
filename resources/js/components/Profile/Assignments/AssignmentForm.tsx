@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type {SubmitEvent } from 'react';
 
 type Assignment = {
     id: number;
@@ -26,6 +26,8 @@ type AssignmentFormProps = {
     assignment?: Assignment;
     calendarEvents: CalendarEventOption[];
     members: MemberOption[];
+    onCancel?: () => void;
+    onSuccess?: () => void;
 };
 
 type AssignmentFormData = {
@@ -37,7 +39,7 @@ type AssignmentFormData = {
     is_important: boolean;
 };
 
-export default function AssignmentForm({ assignment, calendarEvents, members }: AssignmentFormProps) {
+export default function AssignmentForm({ assignment, calendarEvents, members, onCancel, onSuccess }: AssignmentFormProps) {
     const form = useForm<AssignmentFormData>({
         title: assignment?.title ?? '',
         description: assignment?.description ?? '',
@@ -47,11 +49,16 @@ export default function AssignmentForm({ assignment, calendarEvents, members }: 
         is_important: assignment?.is_important ?? false,
     });
 
-    const submit = (event: FormEvent<HTMLFormElement>) => {
+    const submit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (assignment) {
-            form.put(route('profile.assignments.update', { assignment: assignment.id }));
+            const updateRoute = route('profile.assignments.update', { assignment: assignment.id });
+            if (onSuccess) {
+                form.put(updateRoute, { onSuccess });
+            } else {
+                form.put(updateRoute);
+            }
             return;
         }
 
@@ -163,9 +170,15 @@ export default function AssignmentForm({ assignment, calendarEvents, members }: 
                 <button type="submit" disabled={form.processing} className="rounded bg-blue-800 px-4 py-2 text-white disabled:opacity-50">
                     {form.processing ? 'Gemmer…' : 'Gem opgave'}
                 </button>
-                <Link href={route('profile.assignments.index')} className="text-blue-800">
-                    Annuller
-                </Link>
+                {onCancel ? (
+                    <button type="button" onClick={onCancel} className="text-blue-800">
+                        Annuller
+                    </button>
+                ) : (
+                    <Link href={route('profile.assignments.index')} className="text-blue-800">
+                        Annuller
+                    </Link>
+                )}
             </div>
         </form>
     );

@@ -63,4 +63,36 @@ describe('AssignmentForm', () => {
         expect(mocks.put).toHaveBeenCalledWith('/profile.assignments.update');
         expect(mocks.post).not.toHaveBeenCalled();
     });
+
+    it('calls the provided cancel handler instead of navigating away', () => {
+        const onCancel = vi.fn();
+        render(<AssignmentForm {...options} onCancel={onCancel} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Annuller' }));
+
+        expect(onCancel).toHaveBeenCalledOnce();
+    });
+
+    it('passes the success handler to assignment updates', () => {
+        const onSuccess = vi.fn();
+        render(
+            <AssignmentForm
+                {...options}
+                assignment={{
+                    id: 17,
+                    title: 'Existing task',
+                    description: null,
+                    locale: 'da',
+                    calendar_event_id: 8,
+                    assigned_member_id: 3,
+                    is_important: false,
+                }}
+                onSuccess={onSuccess}
+            />,
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Gem opgave' }));
+
+        expect(mocks.put).toHaveBeenCalledWith('/profile.assignments.update', { onSuccess });
+    });
 });

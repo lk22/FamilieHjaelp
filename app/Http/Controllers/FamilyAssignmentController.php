@@ -22,6 +22,7 @@ class FamilyAssignmentController extends Controller
         $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true);
 
         return inertia('Profile/Assignments/Index', [
+            ...$this->formOptions($familyId),
             'assignments' => array_map(fn (FamilyAssignment $assignment) => $assignment->toArray(), $assignments),
         ]);
     }
@@ -50,6 +51,7 @@ class FamilyAssignmentController extends Controller
         $assignment = $this->findAssignment($request, $assignment);
 
         return inertia('Profile/Assignments/Show', [
+            ...$this->formOptions($this->familyId($request)),
             'assignment' => $assignment->toArray(),
         ]);
     }

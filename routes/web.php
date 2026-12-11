@@ -129,6 +129,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
          * Profile notes management routes
          */
         Route::get('/app/profile/overview', [ProfileOverviewController::class, 'index'])->name('profile.home');
+
         Route::get('/app/profile/notes', [ProfileNotesController::class, 'index'])->name('profile.notes.index');
         Route::get('/app/profile/notes/create', [ProfileNotesController::class, 'create'])->name('profile.notes.create');
         Route::get('/app/profile/notes/{note}/edit', [ProfileNotesController::class, 'edit'])->name('profile.notes.edit');
@@ -165,7 +166,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/event/store', [ProfileCalendarController::class, 'store'])->name('profile.calendar.event.store');
             Route::put('/event/{event}', [ProfileCalendarController::class, 'update'])->name('profile.calendar.event.update');
             Route::delete('/event/{event}', [ProfileCalendarController::class, 'destroy'])->name('profile.calendar.event.destroy');
-            
+
             // Shorthand routes for tests and simpler API
             Route::get('/date-range/list', [ProfileCalendarController::class, 'getByDateRange'])->name('profile.calendar.getByDateRange');
             Route::get('/{id}', [ProfileCalendarController::class, 'show'])->name('profile.calendar.show');
