@@ -1,7 +1,9 @@
+import ProfileOverviewLayout from '@/Layouts/ProfileOverviewLayout';
+
 type Event = {
   id: number;
   title: string;
-
+  date: string;
 }
 
 interface EventProps {
@@ -11,9 +13,11 @@ interface EventProps {
 export default function Show({ event }: EventProps) {
   console.log(event)
     return (
-        <div>
-            <h1>Event Details</h1>
-            <pre>{JSON.stringify(event, null, 2)}</pre>
-        </div>
+        <ProfileOverviewLayout title={event.title}>
+            <div>
+                <h1>Event Details</h1>
+                <pre>{JSON.stringify(event, null, 2)}</pre>
+            </div>
+        </ProfileOverviewLayout>
     );
 }
