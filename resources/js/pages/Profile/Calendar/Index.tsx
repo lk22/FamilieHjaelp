@@ -486,15 +486,15 @@ function Sidebar({
 }: SidebarProps) {
   return (
     <div>
-      <h2>Sidebar</h2>
       <div>
         <label>
           <input
             type="checkbox"
             checked={weekendsVisible}
             onChange={handleWeekendsToggle}
+            className="@2xl:fi-grid-col-order"
           />
-          Show Weekends
+          <span className="ml-2 text-lg">Show Weekends</span>
         </label>
       </div>
     </div>

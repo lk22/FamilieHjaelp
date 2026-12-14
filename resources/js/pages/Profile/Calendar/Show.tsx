@@ -1,4 +1,4 @@
-import ProfileOverviewLayout from '@/Layouts/ProfileOverviewLayout';
+import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 
 type Event = {
   id: number;

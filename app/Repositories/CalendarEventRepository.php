@@ -22,7 +22,7 @@ class CalendarEventRepository implements CalendarEventRepositoryContract
         'tagged_family_member_id' => $dto->tagged_family_member_id,
         'title' => $dto->title,
         'slug' => Str::slug($dto->title),
-        'start_datetime' => Carbon::parse($dto->start_datetime),
+        'start_datetime' => $dto->start_datetime ? Carbon::parse($dto->start_datetime) : null,
         'end_datetime' => $dto->end_datetime ? Carbon::parse($dto->end_datetime) : null,
         'is_all_day' => $dto->is_all_day,
         'category_id' => $dto->category_id,

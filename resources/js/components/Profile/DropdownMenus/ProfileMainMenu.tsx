@@ -62,8 +62,8 @@ export function ProfileMainMenu({ setIsLoggingOutDialog }: ProfileMainMenuProps)
                                     </Link>
                                 </li>
                                 <li className="border-b-2 border-white pb-2">
-                                    <Link href={route('profile.notes')} className="text-2xl text-white hover:underline">
-                                        {route().current('profile.notes') ? 'Noter' : 'Gå til noter'}
+                                    <Link href={route('profile.notes.index')} className="text-2xl text-white hover:underline">
+                                        {route().current('profile.notes.index') ? 'Noter' : 'Gå til noter'}
                                     </Link>
                                 </li>
                                 <li className="border-b-2 border-white pb-2">
@@ -103,8 +103,8 @@ export function ProfileMainMenu({ setIsLoggingOutDialog }: ProfileMainMenuProps)
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent">
-                                <Link href={route('profile.notes')} className="text-lg text-white hover:underline">
-                                    {route().current('profile.notes.index') ? 'Noter' : 'Gå til noter'}
+                                <Link href={route('profile.notes.index')} className="text-lg text-white hover:underline">
+                                    {route().current('profile.notes.index') ? 'Noter' : 'Gå til Noter'}
                                 </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem className="focus:bg-transparent" onClick={() => setIsLoggingOutDialog(true)}>
