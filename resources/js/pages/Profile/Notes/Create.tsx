@@ -53,6 +53,7 @@ const CreateNote = () => {
               <select name="note-type" id="type" onChange={(type) => setData('type', type.target.value)}>
                 <option value="general">Generel note</option>
                 <option value="health">Sundheds note</option>
+                <option value="milestone">Milepæls note</option>
                 <option value="family">Familie note</option>
               </select>
             </div>
