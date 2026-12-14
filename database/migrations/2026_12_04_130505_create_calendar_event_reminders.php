@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('calendar_event_id');
             $table->foreign('calendar_event_id')->references('id')->on('calendar_events')->onDelete('cascade');
+            $table->unsignedBigInteger('remindee_id');
+            $table->foreign('remindee_id')->references('id')->on('users')->onDelete('cascade');
             $table->string('reminder_time');
             $table->string('reminder_method');
             $table->datetime('send_at')->index('send_at_index');
