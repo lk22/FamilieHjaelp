@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 use App\Models\CalendarEventReminder;
 use App\Models\CalendarEventAttendee;
-use App\Models\Profile;
 use App\Models\Note;
 use App\Models\User;
 use App\Models\Family;

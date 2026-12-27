@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
+use Illuminate\Support\Facades\Gate;
+
 class FamilyAssignmentController extends Controller
 {
     public function __construct(
@@ -32,6 +34,7 @@ class FamilyAssignmentController extends Controller
 
     public function create(Request $request): Response
     {
+        Gate::authorize('create', FamilyAssignment::class);
         return inertia('Profile/Assignments/Create', $this->formOptions($this->familyId($request)));
     }
 
@@ -53,6 +56,10 @@ class FamilyAssignmentController extends Controller
     {
         $assignment = $this->findAssignment($request, $assignment);
 
+        abort_if($assignment === null, 403);
+
+        Gate::authorize('view', $assignment);
+
         return inertia('Profile/Assignments/Show', [
             ...$this->formOptions($this->familyId($request)),
             'assignment' => $assignment->toArray(),
@@ -63,7 +70,10 @@ class FamilyAssignmentController extends Controller
     {
         $familyId = $this->familyId($request);
         $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
+
         abort_if($assignment === null, 404);
+
+        Gate::authorize('update', $assignment);
 
         return inertia('Profile/Assignments/Edit', [
             ...$this->formOptions($familyId),
@@ -77,10 +87,13 @@ class FamilyAssignmentController extends Controller
         $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
         abort_if($assignment === null, 404);
 
+        Gate::authorize('update', $assignment);
+
         $updated = $this->assignmentService->updateAssignment(
             $assignment,
             $request->validated(),
         );
+
         abort_unless($updated, 500, 'Could not update assignment.');
 
         return redirect()->route('profile.assignments.show', $assignment);
@@ -89,6 +102,9 @@ class FamilyAssignmentController extends Controller
     public function destroy(Request $request, int $assignment): RedirectResponse
     {
         $assignment = $this->findAssignment($request, $assignment);
+
+        Gate::authorize('delete', $assignment);
+
         $deleted = $this->assignmentService->deleteAssignment($assignment);
         abort_unless($deleted, 500, 'Could not delete assignment.');
 
@@ -98,6 +114,10 @@ class FamilyAssignmentController extends Controller
     public function toggleCompleted(Request $request, int $assignment): RedirectResponse
     {
         $assignment = $this->findAssignment($request, $assignment);
+
+        abort_if($assignment === null, 404);
+        Gate::authorize('toggleCompleted', $assignment);
+
         $updated = $this->assignmentService->toggleCompleted($assignment);
         abort_unless($updated, 500, 'Could not update assignment completion.');
 
@@ -108,6 +128,10 @@ class FamilyAssignmentController extends Controller
     {
         $assignment = $this->findAssignment($request, $assignment);
         $updated = $this->assignmentService->toggleArchived($assignment);
+
+        abort_if($assignment === null, 404);
+        Gate::authorize('toggleArchived', $assignment);
+
         abort_unless($updated, 500, 'Could not update assignment archive status.');
 
         return back();
