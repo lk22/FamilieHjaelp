@@ -77,6 +77,8 @@ const ProfileOverviewHomeContent = ({
     const notesCount = Array.isArray(notes) ? notes.length : 0;
     const calendarEventsCount = Array.isArray(calendarEvents) ? calendarEvents.length : 0;
     const assignmentsCount = Array.isArray(assignments) ? assignments.length : 0;
+    const importantAssignments = Array.isArray(assignments) ? assignments.filter(a => !a.is_completed) : [];
+    const importantAssignmentsCount = importantAssignments.length;
 
     // TODO: when selecting a member update the state or perform an action based on the selected member
     const handleChangeFamilyMember = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -150,7 +152,7 @@ const ProfileOverviewHomeContent = ({
                         >
                             <div className="p-6 flex flex-col justify-between h-full">
                                 <div className="mb-4">
-                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har 4 vigtige aftaler</h2>
+                                    <h2 className="text-xl font-semibold mb-2 text-white">Du har {importantAssignmentsCount} vigtige aftaler</h2>
                                     <p className="mb-4 text-sm leading-relaxed text-white/90 group-hover:text-white transition-colors">
                                         Se dine kommende aftaler og vigtige datoer.
                                     </p>

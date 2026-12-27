@@ -51,34 +51,39 @@ export default function Show({ note }: ShowNoteProps) {
           title={`Noter for ${note.title}`}
         >
             <>
-              <section className="bg-gradient-to-br from-blue-500 to-blue-900 rounded-xl h-45 shadow-md px-10 py-8 md:px-16 md:py-12 flex flex-col md:flex-col gap-4 border-2 border-blue-300">
-                <h1 className="text-3xl text-blue-800 font-bold mb-2 md:mb-0 text-white">{note.title}</h1>
-                <p className="text-base md:text-lg leading-relaxed max-w-2xl text-white">
-                    Oprettet d. {note.created_at} ({note.formattedCreatedAt}) - Opdateret {note.formattedUpdatedAt}
-                </p>
-                {note.created_by_member && (
-                  <p className="text-base md:text-lg leading-relaxed max-w-2xl text-white">
-                    Oprettet af: {note.created_by_member}
-                  </p>
-                )}
-              </section>
-              <section className="mt-8">
-                <div className="flex justify-between items-center">
-                  <div className="content">
-                    <div className="text-base text-blue-900 md:text-lg leading-relaxed max-w-2xl">
-                      {noteContent}
-                    </div>
+              <article className="mx-auto max-w-5xl">
+                <header className="rounded-xl border-2 border-blue-300 bg-gradient-to-br from-blue-500 to-blue-900 px-6 py-8 text-white shadow-md sm:px-10 sm:py-10">
+                  <h1 className="break-words text-3xl font-bold leading-tight sm:text-4xl">{note.title}</h1>
+                  <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm leading-6 text-blue-50 sm:text-base">
+                    <p>Oprettet d. {note.created_at} ({note.formattedCreatedAt})</p>
+                    <p>Opdateret {note.formattedUpdatedAt}</p>
+                    {note.created_by_member && <p>Oprettet af: {note.created_by_member}</p>}
                   </div>
-                  <div className="actions flex">
-                    <Link href={route('profile.notes.edit', note.slug)} aria-label="Rediger note" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded">
-                      <BsFillPencilFill className="text-white" />
+                </header>
+                <section aria-label="Notens indhold" className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 max-w-3xl flex-1 break-words whitespace-pre-wrap text-base leading-7 text-blue-950 md:text-lg [&_.paragraph-block+*]:mt-4 [&_h2]:font-bold [&_h3]:font-semibold [&_h4]:font-semibold">
+                    {noteContent}
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-3">
+                    <Link
+                      href={route('profile.notes.edit', note.slug)}
+                      aria-label="Rediger note"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md bg-blue-800 px-4 py-2 font-semibold text-white hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
+                    >
+                      <BsFillPencilFill aria-hidden="true" />
+                      Rediger
                     </Link>
-                    <button className="bg-red-500 hover:bg-red-700 text-white ml-4 p-4 rounded">
-                      <FaTrash className="text-white" onClick={() => setIsDeleteDialogOpen(true)} />
+                    <button
+                      type="button"
+                      onClick={() => setIsDeleteDialogOpen(true)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-red-700 px-4 py-2 font-semibold text-red-800 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    >
+                      <FaTrash aria-hidden="true" />
+                      Slet note
                     </button>
                   </div>
-                </div>
-              </section>
+                </section>
+              </article>
               <DeleteNoteDialog isDialogOpen={isDeleteDialogOpen} setIsDialogOpen={setIsDeleteDialogOpen} note={note} />
             </>
         </ProfileOverviewLayout>
