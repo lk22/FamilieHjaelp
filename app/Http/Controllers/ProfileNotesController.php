@@ -92,8 +92,8 @@ class ProfileNotesController extends Controller
             updated_at: now(),
             type: $request->input('type') ?? null,
             locale: $request->input('locale') ?? env('APP_LOCALE'),
-            is_important: $request->input('is_important') ?? false,
-            is_archived: $request->input('is_archived') ?? false,
+            is_important: false,
+            is_archived: false
         );
 
         $created = $this->noteService->createNote($createNoteDto);
@@ -114,6 +114,8 @@ class ProfileNotesController extends Controller
      */
     public function update(UpdateNoteRequest $request, Note $note): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
+        Gate::authorize('update', $note);
+
         $updateNoteDto = new UpdateNoteDto(
             id: $note->id,
             title: $request->input('title'),

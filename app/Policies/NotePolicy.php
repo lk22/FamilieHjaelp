@@ -24,7 +24,9 @@ class NotePolicy
      */
     public function view(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -48,7 +50,9 @@ class NotePolicy
      */
     public function edit(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -60,7 +64,9 @@ class NotePolicy
      */
     public function update(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -73,7 +79,9 @@ class NotePolicy
      */
     public function delete(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -86,7 +94,9 @@ class NotePolicy
      */
     public function restore(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -99,7 +109,9 @@ class NotePolicy
      */
     public function archive(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -112,7 +124,9 @@ class NotePolicy
      */
     public function forceDelete(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 
     /**
@@ -125,6 +139,8 @@ class NotePolicy
      */
     public function restoreArchived(User $user, Note $note): bool
     {
-        return (bool) $user->family_id === $note->family_id;
+        return $user->family_id !== null
+            && $note->family_id !== null
+            && (string) $user->family_id === (string) $note->family_id;
     }
 }

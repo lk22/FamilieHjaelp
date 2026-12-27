@@ -1,6 +1,8 @@
 import { MouseEvent } from 'react';
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 import { useForm } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
+
 
 import CreateNoteEditor, {type CreateNoteEditorHandle} from '@/components/Editors/CreateNoteEditor';
 
@@ -11,6 +13,7 @@ type NoteItemProps = {
   title: string;
   note_content: string;
   type: string;
+  locale: string;
 }
 
 const CreateNote = () => {
@@ -24,7 +27,8 @@ const CreateNote = () => {
   const { data, setData, post, processing } = useForm<NoteItemProps>({
     title: 'Ny note',
     note_content: '',
-    type: 'generel'
+    type: 'generel',
+    locale: 'da',
   });
 
   const handleCreateNote = async (e: MouseEvent<HTMLButtonElement>) => {
