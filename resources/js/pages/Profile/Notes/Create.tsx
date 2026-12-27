@@ -1,7 +1,6 @@
 import { MouseEvent } from 'react';
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 import { useForm } from '@inertiajs/react';
-import { useTranslation } from 'react-i18next';
 
 
 import CreateNoteEditor, {type CreateNoteEditorHandle} from '@/components/Editors/CreateNoteEditor';
