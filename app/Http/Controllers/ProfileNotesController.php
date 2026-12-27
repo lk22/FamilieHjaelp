@@ -13,6 +13,8 @@ use App\Http\Requests\CreateNoteRequest;
 use App\Dto\UpdateNoteDto;
 use App\Dto\CreateNoteDto;
 
+use Illuminate\Support\Facades\Gate;
+
 class ProfileNotesController extends Controller
 {
 
@@ -39,6 +41,8 @@ class ProfileNotesController extends Controller
 
     public function show(Note $note)
     {
+        Gate::authorize('view', $note);
+
         return inertia('Profile/Notes/Show', [
             'note' => [
                 "id" => $note->id,
@@ -58,11 +62,14 @@ class ProfileNotesController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Note::class);
         return inertia('Profile/Notes/Create');
     }
 
     public function edit(Note $note)
     {
+        Gate::authorize('edit', $note);
+
         return inertia('Profile/Notes/Edit', [
             'note' => $note->only('title', 'slug', 'note_content', 'type'),
         ]);
@@ -72,10 +79,12 @@ class ProfileNotesController extends Controller
      * Storing a new profile note
      *
      * @param CreateNoteRequest $request
-     * @return void
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
      */
     public function store(CreateNoteRequest $request): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
+        Gate::authorize('create', Note::class);
+
         $createNoteDto = new CreateNoteDto(
             title: $request->input('title'),
             note_content: $request->input('note_content'),
@@ -96,6 +105,13 @@ class ProfileNotesController extends Controller
         return redirect()->route('profile.notes.show', ['note' => $created]);
     }
 
+    /**
+     * Updating Note resource
+     *
+     * @param UpdateNoteRequest $request
+     * @param Note $note
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function update(UpdateNoteRequest $request, Note $note): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
         $updateNoteDto = new UpdateNoteDto(
@@ -123,6 +139,8 @@ class ProfileNotesController extends Controller
      */
     public function archive(Note $note): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
+        Gate::authorize('archive', $note);
+
         if (!$this->noteService->archiveNote($note->id)) {
             return response()->json(['error' => 'Failed to archive note']);
         }
@@ -138,8 +156,21 @@ class ProfileNotesController extends Controller
      */
     public function destroy(Note $note): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
+        Gate::authorize('delete', $note);
+
         if (!$this->noteService->deleteNote($note->id)) {
             return response()->json(['error' => 'Failed to delete note']);
+        }
+
+        return redirect()->route('profile.notes.index'); // Redirect to index as per requirement
+    }
+
+    public function restore(Note $note): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
+    {
+        Gate::authorize('restore', $note);
+
+        if (!$this->noteService->restoreNote($note->id)) {
+            return response()->json(['error' => 'Failed to restore note']);
         }
 
         return redirect()->route('profile.notes.index'); // Redirect to index as per requirement
