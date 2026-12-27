@@ -24,7 +24,6 @@ class FamilyAssignmentController extends Controller
         $isImportant = $request->query('is_important', false) ?? false;
 
         $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true, isImportant: $isImportant);
-        // $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true);
 
         return inertia('Profile/Assignments/Index', [
             ...$this->formOptions($familyId),
