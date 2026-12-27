@@ -70,10 +70,12 @@ export default function Show({ note }: ShowNoteProps) {
                     </div>
                   </div>
                   <div className="actions flex">
-                    <Link href={route('profile.notes.edit', note.slug)} aria-label="Rediger note">
-                      <BsFillPencilFill className="text-blue-500 hover:text-blue-700" />
+                    <Link href={route('profile.notes.edit', note.slug)} aria-label="Rediger note" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded">
+                      <BsFillPencilFill className="text-white" />
                     </Link>
-                    <FaTrash className="text-red-500 hover:text-red-700 ml-4" onClick={() => setIsDeleteDialogOpen(true)} />
+                    <button className="bg-red-500 hover:bg-red-700 text-white ml-4 p-4 rounded">
+                      <FaTrash className="text-white" onClick={() => setIsDeleteDialogOpen(true)} />
+                    </button>
                   </div>
                 </div>
               </section>

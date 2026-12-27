@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { useForm } from '@inertiajs/react';
 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog'
+
 interface DeleteNoteDialogProps {
   isDialogOpen: boolean;
   setIsDialogOpen: (isOpen: boolean) => void;
@@ -22,38 +31,42 @@ export default function DeleteNoteDialog({ isDialogOpen, setIsDialogOpen, note }
     slug: note.slug
   });
 
-  const handleClose = () => {
+  const handleDelete = () => {
     setProcessing(true);
-    // Implement delete logic here
     form.delete(route('profile.notes.destroy', note.slug));
     setProcessing(false);
     setIsDialogOpen(false);
   }
 
-  if (!isDialogOpen) return null;
+  const handleClose = () => {
+    setProcessing(false);
+    setIsDialogOpen(false);
+  }
+
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white p-6 rounded-lg shadow-lg">
-        <h2 className="text-xl font-bold mb-4">Slet note</h2>
+    <Dialog open={isDialogOpen} onOpenChange={(open) => {
+      if (!open) handleClose();
+    }}>
+      <DialogContent
+        className="w-auto gap-0 border-0 bg-white p-6 rounded-lg shadow-lg sm:max-w-none"
+        overlayClassName="bg-black/50"
+      >
+        <DialogHeader className="gap-0 text-left">
+          <DialogTitle className="text-xl font-bold leading-normal mb-4">Slet note</DialogTitle>
+        </DialogHeader>
         {processing && <p>Sletter note... vent venligst!</p>}
-        <p>Er du sikker på, at du vil slette noten "{note.title}"?</p>
-        <div className="mt-4 flex justify-end">
-          <button
-            onClick={handleClose}
-            className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md mr-2"
-          >
-            Annuller
-          </button>
+        <DialogDescription className="text-base text-black">Er du sikker på, at du vil slette noten "{note.title}"?</DialogDescription>
+        <DialogFooter className="mt-4 flex-row justify-end">
           <button
             onClick={() => {
-              handleClose();
+              handleDelete();
             }}
             className="bg-red-600 text-white px-4 py-2 rounded-md"
           >
             Slet
           </button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
