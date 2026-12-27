@@ -77,4 +77,12 @@ class NoteRepository implements NoteRepositoryContract
     // Return false if note doesn't exist
     return $note !== null && Note::where('id', $noteId)->update(['is_archived' => true]);
   }
+
+  public function restoreArchived(int $noteId): bool {
+    // Get note first to check if it exists
+    $note = Note::find($noteId);
+
+    // Return false if note doesn't exist
+    return $note !== null && Note::where('id', $noteId)->update(['is_archived' => false]);
+  }
 }

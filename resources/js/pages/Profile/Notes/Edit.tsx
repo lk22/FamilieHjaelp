@@ -50,6 +50,7 @@ export default function EditNote({ note }: { note: Note }) {
                 {!['general', 'health', 'family'].includes(note.type) && <option value={note.type}>{note.type}</option>}
                 <option value="general">Generel note</option>
                 <option value="health">Sundheds note</option>
+                <option value="milestone">Milepæls note</option>
                 <option value="family">Familie note</option>
               </select>
             </div>

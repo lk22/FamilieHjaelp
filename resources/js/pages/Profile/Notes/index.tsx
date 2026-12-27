@@ -39,7 +39,7 @@ export default function ProfileNotesIndex({notes}: NoteListProps) {
                 <h3 className="text-3xl font-bold mb-4">Generelle noter</h3>
                 <p className="mb-4 text-gray-700">Her finder du alle generelle noter, der ikke er knyttet til specifikke aftaler.</p>
                 <div className="grid grid-cols-2 gap-4">
-                  {notes.map((note) => (
+                  {notes.filter(note => note.type === 'general').map((note) => (
                     <Link key={note.id} href={route('profile.notes.show', {slug: note.slug})}>
                       <div className="note-item note-item-status-pending bg-blue-200 hover:bg-blue-300 transition duration-300 rounded-md p-6">
                         <div className="flex justify-between">
@@ -56,13 +56,16 @@ export default function ProfileNotesIndex({notes}: NoteListProps) {
                       </div>
                     </Link>
                   ))}
+                  {!notes.filter(note => note.type === 'general').length && (
+                    <p className="text-gray-700">Ingen generelle noter fundet.</p>
+                  )}
                 </div>
               </section>
               <section className="mt-4 min-h-65 md:px-16 md:py-12 gap-4 pb-20">
                 <h3 className="text-3xl font-bold mb-4">Sundheds noter</h3>
                 <p className="mb-4 text-gray-700">Her finder du alle sundheds noter, der ikke er knyttet til specifikke aftaler.</p>
                 <div className="grid grid-cols-2 gap-4">
-                  {notes.filter(note => note.type === 'Sundhed').map((note) => (
+                  {notes.filter(note => note.type === 'health').map((note) => (
                     <Link key={note.id} href={route('profile.notes.show', {slug: note.slug})}>
                       <div className="note-item note-item-status-pending bg-red-200 hover:bg-red-300 transition duration-300 rounded-md p-6">
                         <div className="flex justify-between">
@@ -80,7 +83,10 @@ export default function ProfileNotesIndex({notes}: NoteListProps) {
                       </div>
                     </Link>
                   ))}
-              </div>
+                  {!notes.filter(note => note.type === 'health').length && (
+                    <p className="text-gray-700">Ingen sundheds noter fundet.</p>
+                  )}
+                </div>
               </section>
               <section className="mt-4 min-h-65 md:px-16 md:py-12 gap-4 pb-20">
                 <h3 className="text-3xl font-bold mb-4">Familie noter</h3>
@@ -104,7 +110,10 @@ export default function ProfileNotesIndex({notes}: NoteListProps) {
                       </div>
                     </Link>
                   ))}
-              </div>
+                  {!notes.filter(note => note.type === 'Familie').length && (
+                    <p className="text-gray-700">Ingen familie noter fundet.</p>
+                  )}
+                </div>
               </section>
               <section className="mt-4 min-h-65 md:px-16 md:py-12 gap-4 pb-20">
                 <h3 className="text-3xl font-bold mb-4">Milepæls noter</h3>
@@ -128,7 +137,10 @@ export default function ProfileNotesIndex({notes}: NoteListProps) {
                       </div>
                     </Link>
                   ))}
-              </div>
+                  {!notes.filter(note => note.type === 'milestone').length && (
+                    <p className="text-gray-700">Ingen milepæls noter fundet.</p>
+                  )}
+                </div>
               </section>
               <section className="notes-section mt-4 mx-15 relative bottom-10">
                 <Link href={route('profile.notes.create')}>

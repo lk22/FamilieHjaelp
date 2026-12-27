@@ -171,7 +171,7 @@ class ProfileNotesController extends Controller
     {
         Gate::authorize('restore', $note);
 
-        if (!$this->noteService->restoreNote($note->id)) {
+        if (!$this->noteService->restoreArchivedNote($note->id)) {
             return response()->json(['error' => 'Failed to restore note']);
         }
 

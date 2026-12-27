@@ -30,4 +30,10 @@ class NoteService implements NoteServiceContract {
     $note = $this->noteRepository->find($noteId);
     return $note !== null && $this->noteRepository->archive($noteId);
   }
+
+  public function restoreArchivedNote(int $noteId): bool {
+    // Check if note exists first (enforcing security pattern)
+    $note = $this->noteRepository->find($noteId);
+    return $note !== null && $this->noteRepository->restoreArchived($noteId);
+  }
 }
