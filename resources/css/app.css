@@ -503,4 +503,5 @@ select optgroup {
 
 .ce-block__content {
     width: 100% !important;
+    max-width: 100% !important;
 }
