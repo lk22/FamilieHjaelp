@@ -5,8 +5,6 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\FamilyAssignment;
 
-use Illuminate\Support\Facades\Auth;
-
 class AssignmentPolicy
 {
     public function view(User $user, FamilyAssignment $assignment) {
@@ -20,7 +18,7 @@ class AssignmentPolicy
             && $user->family_id === $assignment->family_id;
     }
     public function create(User $user) {
-        return Auth::user()->id === $user->id;
+        return $user->family_id !== null;
     }
     public function update(User $user, FamilyAssignment $assignment) {
         return $user->family_id !== null

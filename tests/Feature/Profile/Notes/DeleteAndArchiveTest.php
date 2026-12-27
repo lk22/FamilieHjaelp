@@ -41,6 +41,7 @@ class DeleteAndArchiveTest extends TestCase
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+            $this->testUser->update(['family_id' => $family->id]);
 
             // Create a family member with required fields from migration schema
             $this->familyMember = FamilyMember::create([
@@ -57,6 +58,7 @@ class DeleteAndArchiveTest extends TestCase
             $this->note = Note::factory()->create([
                 'user_id' => $this->testUser->id,
                 'family_member_id' => $this->familyMember->id,
+                'family_id' => $family->id,
                 'title' => 'Test Note',
                 'slug' => 'test-note-' . time(),
             ]);
@@ -77,6 +79,7 @@ class DeleteAndArchiveTest extends TestCase
         $note = Note::factory()->create([
             'user_id' => $this->testUser->id,
             'family_member_id' => $this->familyMember->id,
+            'family_id' => $this->familyMember->family_id,
             'title' => 'Test Note to Archive',
             'slug' => 'test-note-to-archive-' . time(),
         ]);
@@ -109,6 +112,7 @@ class DeleteAndArchiveTest extends TestCase
         $note = Note::factory()->create([
             'user_id' => $this->testUser->id,
             'family_member_id' => $this->familyMember->id,
+            'family_id' => $this->familyMember->family_id,
         ]);
 
         // Act: Send DELETE request to destroy the note
@@ -143,11 +147,13 @@ class DeleteAndArchiveTest extends TestCase
         $noteToArchive = Note::factory()->create([
             'user_id' => $this->testUser->id,
             'family_member_id' => $this->familyMember->id,
+            'family_id' => $this->familyMember->family_id,
         ]);
 
         $noteToDelete = Note::factory()->create([
             'user_id' => $this->testUser->id,
             'family_member_id' => $this->familyMember->id,
+            'family_id' => $this->familyMember->family_id,
         ]);
 
         // Act: Archive the first note and delete the second note

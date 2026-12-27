@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Policies\AssignmentPolicy;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[UsePolicy(AssignmentPolicy::class)]
 class FamilyAssignment extends Model
 {
     use HasFactory;

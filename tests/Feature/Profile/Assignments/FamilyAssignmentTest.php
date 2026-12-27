@@ -8,6 +8,7 @@ use App\Models\Family;
 use App\Models\FamilyAssignment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -190,6 +191,29 @@ class FamilyAssignmentTest extends TestCase
         $this->actingAs($this->owner)->patch(route('profile.assignments.archive', $assignment));
         $this->assertFalse($assignment->fresh()->is_archived);
         $this->assertNull($assignment->fresh()->archived_at);
+    }
+
+    public function test_archiving_does_not_change_assignment_when_policy_denies_it(): void
+    {
+        $assignment = FamilyAssignment::factory()->create($this->attributes());
+        Gate::before(fn (User $user, string $ability) => $ability === 'toggleArchived' ? false : null);
+
+        $this->actingAs($this->owner)
+            ->patch(route('profile.assignments.archive', $assignment))
+            ->assertForbidden();
+
+        $this->assertFalse($assignment->fresh()->is_archived);
+        $this->assertNull($assignment->fresh()->archived_at);
+    }
+
+    public function test_assignment_policy_is_applied_to_the_family_assignment_model(): void
+    {
+        $assignment = FamilyAssignment::factory()->create($this->attributes());
+        $otherUser = User::factory()->create();
+
+        $this->assertTrue(Gate::forUser($this->owner)->allows('create', FamilyAssignment::class));
+        $this->assertTrue(Gate::forUser($this->owner)->allows('view', $assignment));
+        $this->assertFalse(Gate::forUser($otherUser)->allows('view', $assignment));
     }
 
     public function test_assignments_are_hidden_from_other_families_and_users_without_a_family(): void

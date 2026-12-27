@@ -15,7 +15,7 @@ class EditNoteTest extends TestCase
     public function test_edit_page_receives_existing_note_values(): void
     {
         $user = User::factory()->create();
-        $note = Note::factory()->create(['user_id' => $user->id, 'type' => 'health']);
+        $note = Note::factory()->create(['user_id' => $user->id, 'family_id' => $user->family_id, 'type' => 'health']);
 
         $this->actingAs($user)->get(route('profile.notes.edit', $note))
             ->assertOk()
@@ -31,7 +31,7 @@ class EditNoteTest extends TestCase
     public function test_update_saves_fields_and_redirects_to_the_new_slug(): void
     {
         $user = User::factory()->create();
-        $note = Note::factory()->create(['user_id' => $user->id, 'type' => 'general']);
+        $note = Note::factory()->create(['user_id' => $user->id, 'family_id' => $user->family_id, 'type' => 'general']);
         $createdAt = $note->created_at;
         $content = '{"blocks":[{"type":"paragraph","data":{"text":"Updated"}}]}';
 
@@ -53,7 +53,7 @@ class EditNoteTest extends TestCase
     public function test_update_preserves_type_when_omitted_and_validates_fields(): void
     {
         $user = User::factory()->create();
-        $note = Note::factory()->create(['user_id' => $user->id, 'type' => 'appointment']);
+        $note = Note::factory()->create(['user_id' => $user->id, 'family_id' => $user->family_id, 'type' => 'appointment']);
 
         $this->actingAs($user)->put(route('profile.notes.update', $note), [
             'title' => 'Updated',
@@ -67,5 +67,27 @@ class EditNoteTest extends TestCase
             'type' => '',
         ])->assertSessionHasErrors(['title', 'note_content', 'type']);
         $this->assertSame('Updated', $note->refresh()->title);
+    }
+
+    public function test_other_family_cannot_view_or_modify_note(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $note = Note::factory()->create(['user_id' => $owner->id, 'family_id' => $owner->family_id]);
+
+        $this->actingAs($otherUser)->get(route('profile.notes.show', $note))->assertForbidden();
+        $this->actingAs($otherUser)->get(route('profile.notes.edit', $note))->assertForbidden();
+        $this->actingAs($otherUser)->put(route('profile.notes.update', $note), [
+            'title' => 'Changed',
+            'note_content' => 'Changed',
+        ])->assertForbidden();
+        $this->actingAs($otherUser)->post(route('profile.notes.archive', $note))->assertForbidden();
+        $this->actingAs($otherUser)->delete(route('profile.notes.destroy', $note))->assertForbidden();
+
+        $this->assertDatabaseHas('family_notes', [
+            'id' => $note->id,
+            'title' => $note->title,
+            'is_archived' => false,
+        ]);
     }
 }

@@ -40,6 +40,7 @@ class FamilyAssignmentController extends Controller
     public function store(CreateFamilyAssignmentRequest $request): RedirectResponse
     {
         $familyId = $this->familyId($request);
+        Gate::authorize('create', FamilyAssignment::class);
         $validated = $request->validated();
 
         $assignment = $this->assignmentService->createAssignment([
@@ -126,11 +127,9 @@ class FamilyAssignmentController extends Controller
     public function toggleArchived(Request $request, int $assignment): RedirectResponse
     {
         $assignment = $this->findAssignment($request, $assignment);
-        $updated = $this->assignmentService->toggleArchived($assignment);
-
-        abort_if($assignment === null, 404);
         Gate::authorize('toggleArchived', $assignment);
 
+        $updated = $this->assignmentService->toggleArchived($assignment);
         abort_unless($updated, 500, 'Could not update assignment archive status.');
 
         return back();
