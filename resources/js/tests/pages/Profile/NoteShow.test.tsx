@@ -20,6 +20,8 @@ const note = {
   created_by_member: 'Anna',
   family_member_id: 1,
   user_id: 1,
+  attached_members: [{ id: 2, name: 'Anders' }],
+  attached_children: [{ id: 3, name: 'Maja' }],
 };
 
 describe('Note view', () => {
@@ -31,6 +33,8 @@ describe('Note view', () => {
     expect(screen.getByText(/Oprettet d\. 27\/12-2026/)).toBeInTheDocument();
     expect(screen.getByText('Opdateret for en time siden')).toBeInTheDocument();
     expect(screen.getByText('Oprettet af: Anna')).toBeInTheDocument();
+    expect(screen.getByText('Anders')).toBeInTheDocument();
+    expect(screen.getByText('Maja')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Rediger note' })).toHaveAttribute('href', '/profile.notes.edit');
   });
 

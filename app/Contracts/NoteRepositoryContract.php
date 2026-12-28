@@ -8,7 +8,7 @@ use App\Models\Note;
 
 interface NoteRepositoryContract {
   public function findBySlug(string $slug): Note;
-  public function store(CreateNoteDto $note): bool;
+  public function store(CreateNoteDto $note): Note;
   public function find(int $noteId): ?Note;
   public function update(UpdateNoteDto $note): bool;
   public function delete(int $noteId): bool;

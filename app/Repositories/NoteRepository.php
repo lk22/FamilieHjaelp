@@ -10,6 +10,7 @@ use App\Contracts\NoteRepositoryContract;
 use App\Models\Note;
 
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class NoteRepository implements NoteRepositoryContract
 {
@@ -26,11 +27,12 @@ class NoteRepository implements NoteRepositoryContract
     return Note::find($noteId);
   }
 
-  public function store(CreateNoteDto $note): bool {
-    $created = Note::create([
+  public function store(CreateNoteDto $note): Note {
+    return DB::transaction(function () use ($note) {
+      $created = Note::create([
       "user_id" => auth()->user()->id,
-      "family_id" => auth()->user()->family->id,
-      "family_member_id" => auth()->user()->familyMember->id,
+      "family_id" => auth()->user()->family_id,
+      "family_member_id" => auth()->user()->familyMember?->id,
       "title" => $note->title,
       "slug" => Str::slug($note->title),
       "note_content" => $note->note_content,
@@ -39,9 +41,11 @@ class NoteRepository implements NoteRepositoryContract
       "is_important" => $note->is_important ?? false,
       "locale" => $note->locale,
       "type" => $note->type
-    ]);
-
-    return $created !== null;
+      ]);
+      $created->attachedMembers()->sync($note->family_member_ids);
+      $created->attachedChildren()->sync($note->family_child_ids);
+      return $created;
+    });
   }
 
   public function update(UpdateNoteDto $note): bool {
@@ -51,15 +55,22 @@ class NoteRepository implements NoteRepositoryContract
       return false;
     }
 
-    $noteModel->update([
+    return DB::transaction(function () use ($note, $noteModel) {
+      $noteModel->update([
       "title" => $note->title,
       "slug" => Str::slug($note->title),
       "note_content" => $note->note_content,
       "type" => $note->type,
       "updated_at" => now(),
-    ]);
-
-    return true;
+      ]);
+      if ($note->family_member_ids !== null) {
+        $noteModel->attachedMembers()->sync($note->family_member_ids);
+      }
+      if ($note->family_child_ids !== null) {
+        $noteModel->attachedChildren()->sync($note->family_child_ids);
+      }
+      return true;
+    });
   }
 
   public function delete(int $noteId): bool {

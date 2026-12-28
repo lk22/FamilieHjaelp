@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateNoteRequest extends FormRequest
 {
@@ -33,6 +34,10 @@ class CreateNoteRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'note_content' => 'required|string',
+            'family_member_ids' => ['sometimes', 'array'],
+            'family_member_ids.*' => ['required', 'integer', 'distinct', Rule::exists('family_members', 'id')->where('family_id', $this->user()->family_id)->whereNull('deleted_at')],
+            'family_child_ids' => ['sometimes', 'array'],
+            'family_child_ids.*' => ['required', 'integer', 'distinct', Rule::exists('family_children', 'id')->where('family_id', $this->user()->family_id)->whereNull('deleted_at')],
         ];
     }
 }

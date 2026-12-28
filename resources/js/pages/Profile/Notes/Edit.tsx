@@ -3,15 +3,18 @@ import { Link, useForm } from '@inertiajs/react';
 import { LiaSave } from 'react-icons/lia';
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 import UpdateNoteEditor, { type UpdateNoteEditorHandle } from '@/components/Editors/UpdateNoteEditor';
+import NotePeopleFields, { type NotePerson } from '@/components/Profile/Notes/NotePeopleFields';
 
 type Note = {
   title: string;
   slug: string;
   note_content: string;
   type: string;
+  family_member_ids: number[];
+  family_child_ids: number[];
 };
 
-export default function EditNote({ note }: { note: Note }) {
+export default function EditNote({ note, familyMembers, familyChildren }: { note: Note; familyMembers: NotePerson[]; familyChildren: NotePerson[] }) {
   const editorRef = useRef<UpdateNoteEditorHandle>(null);
   const [saving, setSaving] = useState(false);
   const [editorError, setEditorError] = useState<string | null>(null);
@@ -19,6 +22,8 @@ export default function EditNote({ note }: { note: Note }) {
     title: note.title,
     note_content: note.note_content,
     type: note.type,
+    family_member_ids: note.family_member_ids,
+    family_child_ids: note.family_child_ids,
   });
 
   const handleUpdate = async (event: FormEvent) => {
@@ -92,6 +97,14 @@ export default function EditNote({ note }: { note: Note }) {
             className="w-full p-2 mb-4"
           />
         </div>
+        <NotePeopleFields
+          familyMembers={familyMembers}
+          familyChildren={familyChildren}
+          memberIds={form.data.family_member_ids}
+          childIds={form.data.family_child_ids}
+          onMembersChange={(ids) => form.setData('family_member_ids', ids)}
+          onChildrenChange={(ids) => form.setData('family_child_ids', ids)}
+        />
         {editorError && <p role="alert" className="text-red-600">{editorError}</p>}
         {Object.values(form.errors).map((error, index) => <p role="alert" className="text-red-600" key={index}>{error}</p>)}
       </form>

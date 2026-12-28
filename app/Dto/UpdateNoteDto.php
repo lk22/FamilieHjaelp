@@ -12,5 +12,7 @@ class UpdateNoteDto
     public string $updated_at,
     public string $created_at,
     public string $type,
+    public ?array $family_member_ids = null,
+    public ?array $family_child_ids = null,
   ) {}
 }

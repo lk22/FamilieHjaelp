@@ -5,13 +5,14 @@ namespace App\Services;
 use App\Dto\UpdateNoteDto;
 use App\Dto\CreateNoteDto;
 use App\Repositories\NoteRepository;
+use App\Models\Note;
 
 use App\Contracts\NoteServiceContract;
 
 class NoteService implements NoteServiceContract {
   public function __construct(private NoteRepository $noteRepository) {}
 
-  public function createNote(CreateNoteDto $note): bool {
+  public function createNote(CreateNoteDto $note): Note {
     return $this->noteRepository->store($note);
   }
 

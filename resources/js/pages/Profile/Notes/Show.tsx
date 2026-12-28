@@ -8,6 +8,7 @@ import { BsFillPencilFill } from "react-icons/bs";
 import { FaTrash } from "react-icons/fa";
 
 import { renderSanitizedMarkup } from '@/util/renderSanitizedMarkup';
+import { type NotePerson } from '@/components/Profile/Notes/NotePeopleFields';
 
 type Note = {
   id: number;
@@ -20,6 +21,8 @@ type Note = {
   formattedCreatedAt: string;
   formattedUpdatedAt: string;
   created_by_member: string | null;
+  attached_members: NotePerson[];
+  attached_children: NotePerson[];
 }
 
 interface ShowNoteProps {
@@ -83,6 +86,15 @@ export default function Show({ note }: ShowNoteProps) {
                     </button>
                   </div>
                 </section>
+                {(note.attached_members.length > 0 || note.attached_children.length > 0) && (
+                  <section aria-labelledby="note-people-heading" className="mt-8 border-t border-slate-300 pt-5">
+                    <h2 id="note-people-heading" className="text-lg font-semibold text-blue-950">Noten handler om</h2>
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {note.attached_members.map((member) => <li key={`member-${member.id}`} className="rounded-md bg-blue-100 px-3 py-1 text-blue-950">{member.name}</li>)}
+                      {note.attached_children.map((child) => <li key={`child-${child.id}`} className="rounded-md bg-blue-100 px-3 py-1 text-blue-950">{child.name}</li>)}
+                    </ul>
+                  </section>
+                )}
               </article>
               <DeleteNoteDialog isDialogOpen={isDeleteDialogOpen} setIsDialogOpen={setIsDeleteDialogOpen} note={note} />
             </>

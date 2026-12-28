@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Note extends Model
 {
@@ -87,6 +88,16 @@ class Note extends Model
     public function familyMember(): BelongsTo
     {
         return $this->belongsTo(FamilyMember::class, 'family_member_id', 'id');
+    }
+
+    public function attachedMembers(): BelongsToMany
+    {
+        return $this->belongsToMany(FamilyMember::class, 'family_note_members', 'note_id', 'family_member_id');
+    }
+
+    public function attachedChildren(): BelongsToMany
+    {
+        return $this->belongsToMany(FamilyChild::class, 'family_note_children', 'note_id', 'family_child_id');
     }
 
     public function getGeneralNotes(): \Illuminate\Database\Eloquent\Collection

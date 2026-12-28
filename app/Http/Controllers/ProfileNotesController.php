@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 use App\Models\Note;
+use App\Models\FamilyChild;
+use App\Models\FamilyMember;
 
 use App\Repositories\FamilyMemberRepository;
 use App\Services\NoteService;
@@ -42,6 +44,7 @@ class ProfileNotesController extends Controller
     public function show(Note $note)
     {
         Gate::authorize('view', $note);
+        $note->load(['attachedMembers', 'attachedChildren']);
 
         return inertia('Profile/Notes/Show', [
             'note' => [
@@ -55,23 +58,31 @@ class ProfileNotesController extends Controller
                 "family_member_id" => $note->family_member_id,
                 "user_id" => $note->user_id,
                 "created_by_member" => $note->member->name ?? null,
+                "attached_members" => $note->attachedMembers->map(fn (FamilyMember $member) => ['id' => $member->id, 'name' => $member->name])->values(),
+                "attached_children" => $note->attachedChildren->map(fn (FamilyChild $child) => ['id' => $child->id, 'name' => $child->name])->values(),
             ],
             'familyMember' => $note->familyMember
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         Gate::authorize('create', Note::class);
-        return inertia('Profile/Notes/Create');
+        return inertia('Profile/Notes/Create', $this->personOptions($request));
     }
 
     public function edit(Note $note)
     {
         Gate::authorize('edit', $note);
+        $note->load(['attachedMembers', 'attachedChildren']);
 
         return inertia('Profile/Notes/Edit', [
-            'note' => $note->only('title', 'slug', 'note_content', 'type'),
+            ...$this->personOptions(request()),
+            'note' => [
+                ...$note->only('title', 'slug', 'note_content', 'type'),
+                'family_member_ids' => $note->attachedMembers->modelKeys(),
+                'family_child_ids' => $note->attachedChildren->modelKeys(),
+            ],
         ]);
     }
 
@@ -84,16 +95,19 @@ class ProfileNotesController extends Controller
     public function store(CreateNoteRequest $request): \Illuminate\Http\RedirectResponse | \Illuminate\Http\JsonResponse
     {
         Gate::authorize('create', Note::class);
+        abort_if($request->user()->family_id === null, 403);
 
         $createNoteDto = new CreateNoteDto(
             title: $request->input('title'),
             note_content: $request->input('note_content'),
             created_at: now(),
             updated_at: now(),
-            type: $request->input('type') ?? null,
+            type: $request->input('type') ?: 'general',
             locale: $request->input('locale') ?? env('APP_LOCALE'),
             is_important: false,
-            is_archived: false
+            is_archived: false,
+            family_member_ids: $request->validated('family_member_ids', []),
+            family_child_ids: $request->validated('family_child_ids', []),
         );
 
         $created = $this->noteService->createNote($createNoteDto);
@@ -123,7 +137,9 @@ class ProfileNotesController extends Controller
             slug: $note->slug,
             updated_at: now(),
             created_at: now(),
-            type: $request->input('type', $note->type)
+            type: $request->input('type', $note->type),
+            family_member_ids: $request->validated('family_member_ids'),
+            family_child_ids: $request->validated('family_child_ids'),
         );
 
         if ( ! $this->noteService->updateNote($updateNoteDto) ) {
@@ -176,5 +192,18 @@ class ProfileNotesController extends Controller
         }
 
         return redirect()->route('profile.notes.index'); // Redirect to index as per requirement
+    }
+
+    private function personOptions(Request $request): array
+    {
+        $familyId = $request->user()->family_id;
+        abort_if($familyId === null, 403);
+
+        return [
+            'familyMembers' => FamilyMember::where('family_id', $familyId)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (FamilyMember $member) => ['id' => $member->id, 'name' => $member->name])->values(),
+            'familyChildren' => FamilyChild::where('family_id', $familyId)->orderBy('name')->get(['id', 'name'])
+                ->map(fn (FamilyChild $child) => ['id' => $child->id, 'name' => $child->name])->values(),
+        ];
     }
 }
