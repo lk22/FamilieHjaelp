@@ -33,6 +33,7 @@ class Note extends Model
 
     protected $casts = [
         'is_important' => 'boolean',
+        'is_archived' => 'boolean',
         'note_content' => 'string',
         'created_at' => 'datetime',
         'locale' => 'string',

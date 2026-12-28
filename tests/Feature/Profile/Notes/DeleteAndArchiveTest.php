@@ -7,6 +7,7 @@ use App\Models\Note;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DeleteAndArchiveTest extends TestCase
@@ -89,6 +90,56 @@ class DeleteAndArchiveTest extends TestCase
 
         // Assert: Should redirect to profile notes index page
         $response->assertRedirect(route('profile.notes.index'));
+    }
+
+    public function test_family_member_can_archive_and_still_see_the_note_in_the_list_and_show_page(): void
+    {
+        $note = Note::factory()->create([
+            'user_id' => $this->testUser->id,
+            'family_id' => $this->testUser->family_id,
+            'type' => 'family',
+            'is_archived' => false,
+        ]);
+        $otherFamilyMember = User::factory()->create(['family_id' => $this->testUser->family_id]);
+
+        $this->actingAs($otherFamilyMember)->post(route('profile.notes.archive', $note))
+            ->assertRedirect(route('profile.notes.index'));
+        $this->assertDatabaseHas('family_notes', ['id' => $note->id, 'is_archived' => true]);
+        $this->actingAs($otherFamilyMember)->get(route('profile.notes.index'))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('notes', 2)
+                ->where('notes.1.id', $note->id)
+                ->where('notes.1.is_archived', true));
+        $this->actingAs($otherFamilyMember)->get(route('profile.notes.show', $note))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page->where('note.is_archived', true));
+        $this->actingAs($otherFamilyMember)->post(route('profile.notes.archive', $note))
+            ->assertRedirect(route('profile.notes.index'));
+    }
+
+    public function test_other_families_cannot_archive_a_note(): void
+    {
+        $note = Note::factory()->create([
+            'user_id' => $this->testUser->id,
+            'family_id' => $this->testUser->family_id,
+            'is_archived' => false,
+        ]);
+        $otherUser = User::factory()->create();
+
+        $this->actingAs($otherUser)->post(route('profile.notes.archive', $note))->assertForbidden();
+        $this->assertDatabaseHas('family_notes', ['id' => $note->id, 'is_archived' => false]);
+    }
+
+    public function test_archive_failure_returns_an_error_status(): void
+    {
+        $note = Note::factory()->create([
+            'user_id' => $this->testUser->id,
+            'family_id' => $this->testUser->family_id,
+            'is_archived' => false,
+        ]);
+        $this->mock(\App\Services\NoteService::class)
+            ->shouldReceive('archiveNote')->once()->with($note->id)->andReturn(false);
+
+        $this->post(route('profile.notes.archive', $note))->assertStatus(500);
     }
 
     /**

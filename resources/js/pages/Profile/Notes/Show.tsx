@@ -2,7 +2,8 @@ import {useState, type JSX} from 'react'
 import ProfileOverviewLayout from '@/layouts/profile/profile-layout';
 
 import DeleteNoteDialog from '@/components/Profile/Dialogs/DeleteNoteDialog';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 import { BsFillPencilFill } from "react-icons/bs";
 import { FaTrash } from "react-icons/fa";
@@ -23,6 +24,7 @@ type Note = {
   created_by_member: string | null;
   attached_members: NotePerson[];
   attached_children: NotePerson[];
+  is_archived: boolean;
 }
 
 interface ShowNoteProps {
@@ -31,6 +33,21 @@ interface ShowNoteProps {
 
 export default function Show({ note }: ShowNoteProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+  const [isArchiving, setIsArchiving] = useState(false);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
+
+  const archiveNote = () => {
+    if (isArchiving) return;
+
+    setArchiveError(null);
+    router.post(route('profile.notes.archive', note.slug), {}, {
+      onStart: () => setIsArchiving(true),
+      onSuccess: () => setIsArchiveDialogOpen(false),
+      onError: () => setArchiveError('Noten kunne ikke arkiveres. Prøv igen.'),
+      onFinish: () => setIsArchiving(false),
+    });
+  };
 
   let noteContent: string | JSX.Element | JSX.Element[] = note.note_content;
 
@@ -61,6 +78,7 @@ export default function Show({ note }: ShowNoteProps) {
                     <p>Oprettet d. {note.created_at} ({note.formattedCreatedAt})</p>
                     <p>Opdateret {note.formattedUpdatedAt}</p>
                     {note.created_by_member && <p>Oprettet af: {note.created_by_member}</p>}
+                    {note.is_archived && <p className="font-semibold">Arkiveret</p>}
                   </div>
                 </header>
                 <section aria-label="Notens indhold" className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
@@ -76,6 +94,15 @@ export default function Show({ note }: ShowNoteProps) {
                       <BsFillPencilFill aria-hidden="true" />
                       Rediger
                     </Link>
+                    {!note.is_archived && (
+                      <button
+                        type="button"
+                        onClick={() => setIsArchiveDialogOpen(true)}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-blue-800 px-4 py-2 font-semibold text-blue-900 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
+                      >
+                        Arkivér note
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setIsDeleteDialogOpen(true)}
@@ -96,6 +123,28 @@ export default function Show({ note }: ShowNoteProps) {
                   </section>
                 )}
               </article>
+              <Dialog open={isArchiveDialogOpen} onOpenChange={(open) => {
+                if (!isArchiving) {
+                  setIsArchiveDialogOpen(open);
+                  if (!open) setArchiveError(null);
+                }
+              }}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Arkivér note?</DialogTitle>
+                    <DialogDescription>Er du sikker på, at du vil arkivere "{note.title}"? Noten vil stadig være synlig i oversigten.</DialogDescription>
+                  </DialogHeader>
+                  {archiveError && <p role="alert" className="text-red-700">{archiveError}</p>}
+                  <DialogFooter>
+                    <button type="button" onClick={() => setIsArchiveDialogOpen(false)} disabled={isArchiving} className="rounded border px-4 py-2 disabled:opacity-50">
+                      Annuller
+                    </button>
+                    <button type="button" onClick={archiveNote} disabled={isArchiving} className="rounded bg-blue-800 px-4 py-2 text-white hover:bg-blue-900 disabled:opacity-50">
+                      {isArchiving ? 'Arkiverer...' : 'Arkivér'}
+                    </button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               <DeleteNoteDialog isDialogOpen={isDeleteDialogOpen} setIsDialogOpen={setIsDeleteDialogOpen} note={note} />
             </>
         </ProfileOverviewLayout>

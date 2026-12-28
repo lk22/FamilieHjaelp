@@ -33,7 +33,8 @@ class ProfileNotesController extends Controller
     public function index(Request $request)
     {
         $familyMember = $this->familyMemberRepository->findByUserId($request->user()->id);
-        $familyId = $familyMember->family_id;
+        $familyId = $request->user()->family_id;
+        abort_if($familyId === null, 403);
         $notes = Note::where('family_id', $familyId)->get();
         return inertia('Profile/Notes/Index', [
             'family' => $familyMember,
@@ -58,6 +59,7 @@ class ProfileNotesController extends Controller
                 "family_member_id" => $note->family_member_id,
                 "user_id" => $note->user_id,
                 "created_by_member" => $note->member->name ?? null,
+                "is_archived" => $note->is_archived,
                 "attached_members" => $note->attachedMembers->map(fn (FamilyMember $member) => ['id' => $member->id, 'name' => $member->name])->values(),
                 "attached_children" => $note->attachedChildren->map(fn (FamilyChild $child) => ['id' => $child->id, 'name' => $child->name])->values(),
             ],
@@ -159,8 +161,12 @@ class ProfileNotesController extends Controller
     {
         Gate::authorize('archive', $note);
 
+        if ($note->is_archived) {
+            return redirect()->route('profile.notes.index');
+        }
+
         if (!$this->noteService->archiveNote($note->id)) {
-            return response()->json(['error' => 'Failed to archive note']);
+            return response()->json(['error' => 'Failed to archive note'], 500);
         }
 
         return redirect()->route('profile.notes.index'); // Redirect to index as per requirement
