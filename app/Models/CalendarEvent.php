@@ -95,4 +95,8 @@ class CalendarEvent extends Model
     {
         return $this->belongsTo(Note::class, 'assigned_note_id', 'id');
     }
+    public function scopeToday($query)
+    {
+        return $query->whereDate('start_datetime', now()->toDateString());
+    }
 }

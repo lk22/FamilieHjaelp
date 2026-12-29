@@ -26,9 +26,8 @@ class ProfileOverviewController extends Controller
 
         $family = Family::where('id', $request->user()->family_id)->with('members', 'children')->first();
         $calendarEvents = CalendarEvent::where('family_id', $request->user()->family_id)->get();
-        $todaysEvents = $calendarEvents->filter(function ($event) {
-            return $event->start_datetime === now()->toDateString();
-        });
+
+        $todaysEvents = CalendarEvent::today()->where('family_id', $request->user()->family_id)->get();
 
         $familyMember = $family->members()->where('id', $request->user()->id)->first();
         $assignments = $family->assignments;
@@ -41,7 +40,15 @@ class ProfileOverviewController extends Controller
                 'notes' => $notes,
                 'family' => $family,
                 'calendarEvents' => $calendarEvents->toArray(),
-                'todaysEvents' => $todaysEvents->toArray(),
+                'todaysEvents' => $todaysEvents->count() > 0 ? collect($todaysEvents)->map(function ($event) {
+                    return [
+                        'id' => $event->id,
+                        'title' => $event->title,
+                        'start_datetime' => $event->start_datetime->toDateTimeString(),
+                        'end_datetime' => $event->end_datetime->toDateTimeString(),
+                        'location' => $event->location,
+                    ];
+                })->toArray() : $todaysEvents->toArray(),
                 'assignments' => $assignments,
             ]
         );

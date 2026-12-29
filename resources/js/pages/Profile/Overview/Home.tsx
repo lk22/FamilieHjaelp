@@ -80,6 +80,8 @@ const ProfileOverviewHomeContent = ({
     const importantAssignments = Array.isArray(assignments) ? assignments.filter(a => !a.is_completed) : [];
     const importantAssignmentsCount = importantAssignments.length;
 
+    console.log(todaysEvents)
+
     // TODO: when selecting a member update the state or perform an action based on the selected member
     const handleChangeFamilyMember = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedMemberId = parseInt(e.target.value, 10);
@@ -217,7 +219,7 @@ const ProfileOverviewHomeContent = ({
                         <div className="w-6/12">
                             <h2 className="text-xl text-blue-800 font-bold">{new Date().toLocaleDateString()}</h2>
 
-                            {todaysEvents.length > 0 && (
+                            {todaysEvents.length && (
                                 <p className="mb-6 text-md font-semibold text-blue-800 leading-relaxed">
                                     Dagens vigtige aftaler:
                                 </p>
