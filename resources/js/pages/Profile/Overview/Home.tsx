@@ -80,8 +80,6 @@ const ProfileOverviewHomeContent = ({
     const importantAssignments = Array.isArray(assignments) ? assignments.filter(a => !a.is_completed) : [];
     const importantAssignmentsCount = importantAssignments.length;
 
-    console.log(todaysEvents)
-
     // TODO: when selecting a member update the state or perform an action based on the selected member
     const handleChangeFamilyMember = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedMemberId = parseInt(e.target.value, 10);

@@ -20,7 +20,8 @@ class FamilyAssignmentController extends Controller
 
     public function index(Request $request): Response
     {
-        $familyId = $this->familyId($request);
+        $familyId = $this->getFamilyId($request);
+        abort_if($familyId === null, 403, 'You must be a part of a family to manage assignments');
         $isImportant = $request->query('is_important', false) ?? false;
 
         $assignments = $this->assignmentService->getFamilyAssignments($familyId, includeArchived: true, isImportant: $isImportant);
@@ -34,12 +35,14 @@ class FamilyAssignmentController extends Controller
     public function create(Request $request): Response
     {
         Gate::authorize('create', FamilyAssignment::class);
-        return inertia('Profile/Assignments/Create', $this->formOptions($this->familyId($request)));
+        return inertia('Profile/Assignments/Create', $this->formOptions($this->getFamilyId($request)));
     }
 
     public function store(CreateFamilyAssignmentRequest $request): RedirectResponse
     {
-        $familyId = $this->familyId($request);
+        $familyId = $this->getFamilyId($request);
+        abort_if($familyId === null, 404, 'You must be a part of a family to manage assignments');
+
         Gate::authorize('create', FamilyAssignment::class);
         $validated = $request->validated();
 
@@ -54,21 +57,23 @@ class FamilyAssignmentController extends Controller
 
     public function show(Request $request, int $assignment): Response
     {
-        $assignment = $this->findAssignment($request, $assignment);
+        $familyId = $this->getFamilyId($request);
+        $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
 
-        abort_if($assignment === null, 403);
+        abort_if($assignment === null, 404, 'Assignment not found or you do not have access to it');
 
         Gate::authorize('view', $assignment);
 
         return inertia('Profile/Assignments/Show', [
-            ...$this->formOptions($this->familyId($request)),
+            ...$this->formOptions($familyId),
             'assignment' => $assignment->toArray(),
         ]);
     }
 
     public function edit(Request $request, int $assignment): Response
     {
-        $familyId = $this->familyId($request);
+        $familyId = $this->getFamilyId($request);
+
         $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
 
         abort_if($assignment === null, 404);
@@ -76,14 +81,15 @@ class FamilyAssignmentController extends Controller
         Gate::authorize('update', $assignment);
 
         return inertia('Profile/Assignments/Edit', [
-            ...$this->formOptions($familyId),
+            ...$this->formOptions($this->getFamilyId($request)),
             'assignment' => $assignment->toArray(),
         ]);
     }
 
     public function update(UpdateFamilyAssignmentRequest $request, int $assignment): RedirectResponse
     {
-        $familyId = $this->familyId($request);
+        $familyId = $this->getFamilyId($request);
+
         $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
         abort_if($assignment === null, 404);
 
@@ -101,7 +107,9 @@ class FamilyAssignmentController extends Controller
 
     public function destroy(Request $request, int $assignment): RedirectResponse
     {
-        $assignment = $this->findAssignment($request, $assignment);
+        $familyId = $this->getFamilyId($request);
+        $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
+        abort_if($assignment === null, 404);
 
         Gate::authorize('delete', $assignment);
 
@@ -113,7 +121,8 @@ class FamilyAssignmentController extends Controller
 
     public function toggleCompleted(Request $request, int $assignment): RedirectResponse
     {
-        $assignment = $this->findAssignment($request, $assignment);
+        $familyId = $this->getFamilyId($request);
+        $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
 
         abort_if($assignment === null, 404);
         Gate::authorize('toggleCompleted', $assignment);
@@ -126,13 +135,22 @@ class FamilyAssignmentController extends Controller
 
     public function toggleArchived(Request $request, int $assignment): RedirectResponse
     {
-        $assignment = $this->findAssignment($request, $assignment);
+        $familyId = $this->getFamilyId($request);
+        $assignment = $this->assignmentService->getAssignment($assignment, $familyId);
+        abort_if($assignment === null, 404);
+
         Gate::authorize('toggleArchived', $assignment);
 
         $updated = $this->assignmentService->toggleArchived($assignment);
         abort_unless($updated, 500, 'Could not update assignment archive status.');
 
         return back();
+    }
+
+    private function getFamilyId(Request $request): int {
+        $familyId = $request->user()->family_id;
+        abort_if($familyId === null, 403, 'You must be a part of a family to manage assignments.');
+        return $familyId;
     }
 
     /**
@@ -150,21 +168,5 @@ class FamilyAssignmentController extends Controller
                 $this->assignmentService->getMembersForFamily($familyId),
             ),
         ];
-    }
-
-    private function familyId(Request $request): int
-    {
-        $familyId = $request->user()->family_id;
-        abort_if($familyId === null, 403, 'You must belong to a family to manage assignments.');
-
-        return (int) $familyId;
-    }
-
-    private function findAssignment(Request $request, int $assignmentId): FamilyAssignment
-    {
-        $assignment = $this->assignmentService->getAssignment($assignmentId, $this->familyId($request));
-        abort_if($assignment === null, 404);
-
-        return $assignment;
     }
 }

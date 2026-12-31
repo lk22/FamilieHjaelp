@@ -55,4 +55,8 @@ class FamilyAssignment extends Model
     {
         return $this->belongsTo(User::class, 'assigned_member_id');
     }
+
+    public function scopeFamilyId($query, $familyId) {
+        return $query->where('family_id', $familyId);
+    }
 }

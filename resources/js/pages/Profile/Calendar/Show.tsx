@@ -116,6 +116,40 @@ export default function Show({ event }: EventProps) {
                         </div>
                     </dl>
                 </section>
+                <section>
+                    <div className="calendar-actions flex gap-4">
+                        <button
+                            type="button"
+                            className="px-4 py-2 bg-blue-700 text-white rounded-md hover:bg-blue-800 transition-colors"
+                        >
+                            Rediger
+                        </button>
+                        <button
+                            type="button"
+                            className="px-4 py-2 bg-red-700 text-white rounded-md hover:bg-red-800 transition-colors"
+                        >
+                            Slet
+                        </button>
+                        <button
+                            type="button"
+                            className="px-4 py-2 bg-yellow-700 text-white rounded-md hover:bg-yellow-800 transition-colors"
+                        >
+                            Dupliker
+                        </button>
+                        <button
+                            type="button"
+                            className="px-4 py-2 bg-yellow-700 text-white rounded-md hover:bg-yellow-800 transition-colors"
+                        >
+                            Arkiver
+                        </button>
+                        <button
+                            type="button"
+                            className="px-4 py-2 bg-green-700 text-white rounded-md hover:bg-green-800 transition-colors"
+                        >
+                            Tilføj påmindelse
+                        </button>
+                    </div>
+                </section>
             </article>
         </ProfileOverviewLayout>
     );
